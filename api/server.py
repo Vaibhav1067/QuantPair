@@ -389,7 +389,8 @@ def discovery_table():
         return {"ran": False}
     cols = ["pair", "y", "x", "n_obs", "return_corr", "price_corr", "beta", "intercept", "trend", "eg_stat",
             "eg_pvalue", "q_value", "adf_pvalue_naive", "half_life", "half_life_note", "beta_cv", "evidence",
-            "stability", "history", "score", "raw_pass", "fdr_pass", "hl_ok", "eligible", "status"]
+            "stability", "history", "score", "raw_pass", "fdr_pass", "hl_ok", "eligible", "status",
+            "johansen_trace", "johansen_pass", "break_pvalue"]
     t = res.table
     t = t[t["status"] == "tested"] if "status" in t else t.iloc[0:0]
     return J({"ran": True, "window": res.window, "n_candidates": res.n_candidates, "n_tested": res.n_tested,

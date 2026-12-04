@@ -43,3 +43,19 @@ def test_walkforward_runs_as_background_job(monkeypatch):
     assert job["state"] == "done", job
     out = c.get("/api/walkforward", headers=h).json()
     assert out["ran"] and out["summary"]["windows"] >= 1
+
+
+def test_discovery_table_exposes_johansen_and_break(monkeypatch):
+    from types import SimpleNamespace
+
+    import api.server as srv
+    from tests.conftest import make_prices
+
+    snap = SimpleNamespace(prices=make_prices(), is_snapshot=True, source="test", retrieved_at="", failed=[])
+    monkeypatch.setattr(srv, "load_snapshot", lambda: snap)
+    c, h = TestClient(app), {"X-Session": "disc-cols"}
+    c.post("/api/config", json={"universe": ["Y", "X", "W"], "discovery": {"min_obs": 150}}, headers=h)
+    c.post("/api/data/load", json={"source": "snapshot"}, headers=h)
+    c.post("/api/discovery", json={}, headers=h)
+    row = c.get("/api/discovery", headers=h).json()["rows"][0]
+    assert {"johansen_pass", "break_pvalue"} <= row.keys()
