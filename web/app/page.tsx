@@ -2,14 +2,21 @@ import Link from "next/link";
 import fig from "@/lib/figure1.json";
 import { Globe } from "@/components/qp/globe";
 
+// [universe, pairs tested, raw p<.05, survive BH, walk-forward trades, return, Sharpe] (README Findings)
 const FINDINGS = [
-  ["Default (ETFs + large caps)", 105, 0, 21, "+0.9%", "0.08"],
-  ["Consumer staples", 45, 1, 26, "+6.3%", "0.54"],
-  ["US banks", 36, 0, 2, "+0.7%", "0.50"],
-  ["Energy", 36, 0, 13, "+3.5%", "0.40"],
-  ["Utilities", 36, 0, 24, "+0.9%", "0.28"],
-  ["Positive control", 21, 2, 31, "+0.4%", "0.04"],
+  ["Default (ETFs + large caps)", 105, 10, 0, 21, "+0.9%", "0.08"],
+  ["Consumer staples", 45, 8, 1, 26, "+6.3%", "0.54"],
+  ["US banks", 36, 3, 0, 2, "+0.7%", "0.50"],
+  ["Energy", 36, 1, 0, 13, "+3.5%", "0.40"],
+  ["Utilities", 36, 2, 0, 24, "+0.9%", "0.28"],
+  ["Positive control", 21, 2, 2, 31, "+0.4%", "0.04"],
 ] as const;
+const TESTED = FINDINGS.reduce((s, r) => s + r[1], 0);
+const RAW = FINDINGS.reduce((s, r) => s + r[2], 0);
+const SURVIVE = FINDINGS.reduce((s, r) => s + r[3], 0);
+const EMPTY = FINDINGS.filter((r) => r[3] === 0).length;
+const sharpes = FINDINGS.map((r) => +r[6]).sort((a, b) => a - b);
+const MEDIAN_SHARPE = (sharpes[2] + sharpes[3]) / 2;
 
 const STEPS = [
   ["Discover", "Engle–Granger on every pair, fitted on training data only."],
@@ -85,8 +92,8 @@ export default function Landing() {
         </main>
       <section className="bg-[#0B2545] text-white">
         <div className="mx-auto grid max-w-[1180px] grid-cols-2 gap-x-8 gap-y-8 px-6 py-14 md:grid-cols-4">
-          {[["279", "pairs tested across six universes"], ["3", "survive false-discovery control"],
-            [fig.sharpe.toFixed(2), "best out-of-sample Sharpe"], [String(fig.trades), "trades behind that result"]].map(([v, l]) => (
+          {[[String(TESTED), "pairs tested across six universes"], [String(SURVIVE), "survive false-discovery control"],
+            [`${EMPTY} of 6`, "universes find nothing at all"], [MEDIAN_SHARPE.toFixed(2), "median out-of-sample Sharpe"]].map(([v, l]) => (
             <div key={l}>
               <div className="serif text-[48px] font-medium leading-none tracking-tight">{v}</div>
               <div className="mt-3 text-[14px] text-[#A9B8CF]">{l}</div>
@@ -116,7 +123,7 @@ export default function Landing() {
           </div>
           <figure className="mt-10 rounded-[4px] border border-[#111827]/10 bg-[#FAF9F6] p-6 shadow-[0_1px_2px_rgb(17_24_39/0.04)]">
             <div className="flex items-baseline justify-between">
-              <span className="text-[14px] font-semibold">Consumer staples · walk-forward</span>
+              <span className="text-[14px] font-semibold">Consumer staples · walk-forward <span className="font-normal text-[#64748B]">(best of six; the others are in the table)</span></span>
               <span className="num text-[13px] text-[#0F9F75]">+{(fig.ret * 100).toFixed(1)}%</span>
             </div>
             <div className="mt-4"><Figure /></div>
@@ -130,16 +137,17 @@ export default function Landing() {
             <table className="w-full min-w-[640px] text-[14.5px]">
               <thead>
                 <tr className="border-b border-[#111827] text-left">
-                  {["Universe", "Pairs tested", "Survive FDR", "Trades", "Return", "Sharpe"].map((h, i) => (
+                  {["Universe", "Pairs tested", "Raw p<.05", "Survive FDR", "Trades", "Return", "Sharpe"].map((h, i) => (
                     <th key={h} className={`pb-3 font-semibold ${i ? "text-right" : ""}`}>{h}</th>))}
                 </tr>
               </thead>
               <tbody>
-                {FINDINGS.map(([u, t, bh, tr, ret, sh]) => (
+                {FINDINGS.map(([u, t, raw, bh, tr, ret, sh]) => (
                   <tr key={u} className="border-b border-[#111827]/10">
                     <td className="py-3.5">{u}</td>
                     <td className="num py-3.5 text-right text-[#64748B]">{t}</td>
-                    <td className="num py-3.5 text-right font-semibold">{bh}</td>
+                    <td className="num py-3.5 text-right text-[#64748B]">{raw}</td>
+                    <td className={`num py-3.5 text-right font-semibold ${bh ? "" : "text-[#94A3B8]"}`}>{bh}</td>
                     <td className="num py-3.5 text-right text-[#64748B]">{tr}</td>
                     <td className="num py-3.5 text-right">{ret}</td>
                     <td className="num py-3.5 text-right">{sh}</td>
@@ -148,9 +156,15 @@ export default function Landing() {
               </tbody>
             </table>
           </div>
-          <p className="mt-4 text-[12.5px] text-[#94A3B8]">
+          <p className="mt-4 max-w-3xl text-[14px] leading-relaxed text-[#475569]">
+            {RAW} of {TESTED} pairs pass a raw 5% test, close to the {Math.round(TESTED * 0.05)} expected by chance alone.
+            After Benjamini–Hochberg only {SURVIVE} remain, and two of those are the positive control (GOOGL/GOOG, the same company),
+            which loses money on the validation split after costs. Walk-forward returns are small, and Sharpe ratios this size over a few dozen trades
+            are not statistically different from zero (t ≈ Sharpe × √years ≈ 1.6 for the best one).
+          </p>
+          <p className="mt-3 text-[12.5px] text-[#94A3B8]">
             Walk-forward 2017–2026: 2-year training, 6-month test windows. Fees 1 bp + slippage 5 bp per leg, borrow 25 bp/yr.
-            Close-to-close execution; survivorship bias not removed.
+            Close-to-close execution; survivorship bias not removed (today’s listed names only).
           </p>
         </section>
 
