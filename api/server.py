@@ -358,7 +358,7 @@ def pair(y: str, x: str):
         warn.append(f"Hedge ratio unstable over rolling windows (CV {row.beta_cv:.2f}).")
     return J({"stats": {k: row.get(k) for k in ("beta", "intercept", "trend", "eg_pvalue", "q_value", "adf_pvalue_naive",
                                                  "half_life", "beta_cv", "n_obs", "return_corr", "price_corr",
-                                                 "fdr_pass", "eligible")},
+                                                 "fdr_pass", "eligible", "johansen_pass", "break_pvalue")},
               "ou": asdict(ou), "window": res.window, "warnings": warn,
               "prices": series((y, 100 * w[y] / w[y].iloc[0]), (x, 100 * w[x] / w[x].iloc[0]), step=2),
               "spread": series(("spread", sp), ("mean", sp * 0 + sp.mean()), ("upper", sp * 0 + sp.mean() + 2 * sp.std()),

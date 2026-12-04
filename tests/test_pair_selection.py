@@ -38,3 +38,36 @@ def test_discovery_uses_window_only(prices):
     assert a.table.equals(b.table)
     assert a.window[1] == str(end.date()) and (a.table["discovery_end"] == str(end.date())).all()
     assert (a.table["n_obs"] == 400).all()
+
+
+def test_johansen_agrees_on_cointegrated_pair(prices):
+    t = discover_pairs(prices, DiscoveryConfig(min_obs=200)).table.set_index("pair")
+    assert t.loc["Y/X", "johansen_pass"] and t.loc["Y/X", "break_pvalue"] > 0.05
+    strict = discover_pairs(prices, DiscoveryConfig(min_obs=200, require_johansen=True, min_break_p=0.05))
+    assert strict.table.set_index("pair").loc["Y/X", "eligible"]
+
+
+def test_cusum_flags_structural_break():
+    import pandas as pd
+
+    from quantpair.research.pair_selection import cusum_break_pvalue
+
+    rng = np.random.default_rng(0)
+    n = 750
+    x = 50 + np.cumsum(rng.normal(0, 1, n))
+    e = np.zeros(n)
+    for t in range(1, n):
+        e[t] = 0.8 * e[t - 1] + rng.normal()
+    y = 10 + 1.2 * x + e + np.where(np.arange(n) < n // 2, 0.0, 3.0)  # spread level shifts mid-sample
+    px = pd.DataFrame({"Y": y, "X": x}, index=pd.bdate_range("2020-01-01", periods=n))
+    row = discover_pairs(px, DiscoveryConfig(min_obs=200, min_break_p=0.05)).table.iloc[0]
+    assert row["eg_pvalue"] < 0.05  # Engle-Granger alone would accept it
+    assert row["break_pvalue"] < 0.05 and not row["eligible"]
+    # size under the null: stationary AR(1) spreads are rarely flagged
+    null = []
+    for s in range(100):
+        g, z = np.random.default_rng(100 + s), np.zeros(500)
+        for t in range(1, 500):
+            z[t] = 0.9 * z[t - 1] + g.normal()
+        null.append(cusum_break_pvalue(z) < 0.05)
+    assert np.mean(null) <= 0.08

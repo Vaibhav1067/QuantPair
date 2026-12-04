@@ -1,0 +1,14 @@
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    volumes:
+      - ./data:/app/data        # price snapshots and cache survive restarts
+      - ./reports:/app/reports  # experiment log
+    env_file:
+      - path: .env              # optional provider keys
+        required: false
+  web:
+    build: ./web
+    ports: ["3000:3000"]
+    depends_on: [api]

@@ -44,6 +44,8 @@ class DiscoveryConfig:
     min_half_life: float = 1.0         # days; faster than this is likely noise
     max_half_life: float = 60.0        # days; slower is impractical to trade
     rank_weights: tuple[float, float, float] = (0.5, 0.3, 0.2)  # evidence, stability, history
+    require_johansen: bool = False     # eligible pairs must also pass Johansen trace (95%)
+    min_break_p: float = 0.0           # eligible pairs need CUSUM break p >= this (0 disables)
 
     def __post_init__(self) -> None:
         self.rank_weights = tuple(float(w) for w in self.rank_weights)  # type: ignore[assignment]

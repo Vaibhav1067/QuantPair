@@ -76,6 +76,10 @@ export default function Discovery() {
               options={[{ value: "c", label: "Constant" }, { value: "ct", label: "Constant + trend" }]} />
             <p className="num text-[11.5px] text-muted-foreground">{cfg.coint_trend === "c" ? "y = α + βx + ε" : "y = α + γt + βx + ε"}</p>
           </RailGroup>
+          <RailGroup title="Extra checks">
+            <Toggle checked={cfg.require_johansen} onChange={(v) => u("require_johansen", v)} label="Require Johansen (95%)" />
+            <Field label="Min break p" hint="0 = off; CUSUM level-shift test"><NumInput value={cfg.min_break_p} step={0.01} onChange={(v) => u("min_break_p", v)} /></Field>
+          </RailGroup>
           <RunButton full loading={job.loading} onClick={run}>Run discovery</RunButton>
           <ErrorNote error={job.error} />
           </div>
@@ -115,6 +119,8 @@ export default function Discovery() {
               { key: "eg_pvalue", label: "p", align: "right", fmt: (v) => fmt.p(v) },
               { key: "q_value", label: "q (BH)", align: "right", fmt: (v, r) => <span className={r.fdr_pass ? "text-brand" : ""}>{fmt.p(v)}</span> },
               { key: "half_life", label: "Half-life", align: "right", fmt: (v) => (v == null ? "—" : `${fmt.num(v, 1)}d`) },
+              { key: "johansen_pass", label: "Joh.", align: "right", fmt: (v) => <Bool v={v} /> },
+              { key: "break_pvalue", label: "Break p", align: "right", fmt: (v) => <span className={v != null && v < 0.05 ? "text-[#DC4545]" : ""}>{fmt.p(v)}</span> },
               { key: "beta_cv", label: "β CV", align: "right", fmt: (v) => fmt.num(v, 2) },
               { key: "score", label: "Score", align: "right", fmt: (v) => fmt.num(v, 3) },
               { key: "fdr_pass", label: "FDR", align: "right", fmt: (v) => <Bool v={v} /> },
@@ -136,7 +142,7 @@ export default function Discovery() {
                 <Kpi label="ADF p (naive)" value={fmt.p(pair.stats.adf_pvalue_naive)} hint="descriptive only" />
                 <Kpi label="Half-life" value={pair.stats.half_life == null ? "invalid" : `${fmt.num(pair.stats.half_life, 1)}d`} />
                 <Kpi label="OU σ (eq.)" value={fmt.num(pair.ou.sigma_eq, 2)} hint={`θ ${fmt.num(pair.ou.theta, 3)}/d`} />
-                <Kpi label="Rolling β CV" value={fmt.num(pair.stats.beta_cv, 2)} />
+                <Kpi label="Rolling β CV" value={fmt.num(pair.stats.beta_cv, 2)} hint={`Johansen ${pair.stats.johansen_pass ? "pass" : "fail"} · break p ${fmt.p(pair.stats.break_pvalue)}`} />
               </KpiRow>
               <Warnings items={pair.warnings} />
               <div className="grid gap-6 xl:grid-cols-2">
