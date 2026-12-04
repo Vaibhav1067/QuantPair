@@ -6,9 +6,18 @@
 - API: FastAPI layer over the engine (`api/server.py`), including `/api/live` for the live spread monitor.
 - Web: Next.js landing page (globe, real walk-forward figure, findings) and a 9-page terminal (Overview, Discovery, Strategy, Backtest, Live, Risk, Walk-forward, Reports, Data) with custom SVG charts, headline numbers, mobile menu and loading skeletons.
 
-## Verification (2026-10-13)
-- pytest 64/64 (+2 live-key tests, skipped without keys), ruff clean, TypeScript clean, ESLint clean, `next build` compiles all 12 routes.
-- Live provider calls are tested against mocked HTTP only; not yet verified with real keys.
+## Verification (2026-12-04)
+- pytest 65 passed + 2 live-key tests skipped (no keys), ruff clean, ESLint clean, `next build` OK, npm audit 0.
+- `docker compose up --build` serves API + web; data load and discovery verified in containers.
+- CI (GitHub Actions) is configured to run ruff, pytest, eslint, next build and npm audit on every push.
+- Live provider calls are tested against mocked HTTP; real-key tests exist but need keys to run.
+
+## Added 2026-12-04
+- Johansen trace test and a long-run-variance CUSUM break test per pair (optional eligibility gates).
+- Survivorship: warning on every backtest + "Delisting" stress scenario.
+- Costs: volatility-scaled slippage per leg, per-ticker hard-to-borrow fees.
+- API: per-browser session state (LRU-capped), walk-forward as a background job with progress.
+- Streamlit UI removed; MIT license; Docker; README screenshots + tour GIF.
 
 ## Decisions
 - Price field: adjusted close only. Execution at close t+lag (lag ≥ 1).
@@ -18,7 +27,7 @@
 
 ## Outstanding / ideas
 - Verify Alpaca/Finnhub with real keys.
-- Deploy (web + API) and add README screenshots.
+- Deploy (web + API).
 - Per-user keys or rate limiting before any public deployment.
 
 ## Resume
