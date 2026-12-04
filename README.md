@@ -2,6 +2,16 @@
 
 A research workstation for **cointegration-based pairs trading**. It answers one question honestly: *can a statistical relationship between two instruments be turned into a strategy that survives costs and unseen data?* Positive, negative and inconclusive results are all reported as they are.
 
+![QuantPair tour: landing page, discovery, backtest, walk-forward and risk](docs/screenshots/tour.gif)
+
+| Pair discovery | Walk-forward validation |
+|---|---|
+| ![Discovery: Engle-Granger, BH q-values, Johansen and break checks per pair](docs/screenshots/discovery.png) | ![Walk-forward: stitched out-of-sample return for consumer staples](docs/screenshots/walkforward.png) |
+| **Backtest** | **Risk** |
+| ![Backtest: out-of-sample metrics after costs](docs/screenshots/backtest.png) | ![Risk: VaR, expected shortfall and drawdown](docs/screenshots/risk.png) |
+
+*Consumer staples universe, live Yahoo data to 2026-12-04. The backtest screenshot uses raw-p selection (exploratory) and loses money; that is shown on purpose.*
+
 ## Research question
 Which instrument pairs are cointegrated on past data, does their spread mean-revert, and does a threshold strategy built on that spread remain profitable **after transaction costs** and **out of sample**?
 
