@@ -42,6 +42,12 @@ pip install -r requirements.txt
 cd web; npm install; cd ..
 ```
 
+## Run with Docker (one command)
+```powershell
+docker compose up --build
+```
+Then open http://localhost:3000. Price snapshots (`data/`) and the experiment log (`reports/`) are mounted from the host. Provider keys are read from a `.env` file in the repo root if it exists; keys typed into the app while it runs in Docker last until the container stops.
+
 ## Run
 The primary interface is a Next.js web app (landing page + research terminal) built with Tailwind and hand-built SVG charts, talking to a FastAPI layer over the engine. Prerequisite: Node.js 20+.
 
