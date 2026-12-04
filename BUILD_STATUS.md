@@ -7,7 +7,7 @@
 - Web: Next.js landing page (globe, real walk-forward figure, findings) and a 9-page terminal (Overview, Discovery, Strategy, Backtest, Live, Risk, Walk-forward, Reports, Data) with custom SVG charts, headline numbers, mobile menu and loading skeletons.
 
 ## Verification (2026-10-13)
-- pytest 54/54, ruff clean, TypeScript clean, ESLint clean, `next build` compiles all 12 routes.
+- pytest 64/64 (+2 live-key tests, skipped without keys), ruff clean, TypeScript clean, ESLint clean, `next build` compiles all 12 routes.
 - Live provider calls are tested against mocked HTTP only; not yet verified with real keys.
 
 ## Decisions
