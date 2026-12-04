@@ -5,7 +5,6 @@
 - Data providers: Yahoo (no key), Alpaca (history + live quotes), Finnhub (live quotes). Keys stay server-side, masked in responses, optionally saved to a gitignored `.env`.
 - API: FastAPI layer over the engine (`api/server.py`), including `/api/live` for the live spread monitor.
 - Web: Next.js landing page (globe, real walk-forward figure, findings) and a 9-page terminal (Overview, Discovery, Strategy, Backtest, Live, Risk, Walk-forward, Reports, Data) with custom SVG charts, headline numbers, mobile menu and loading skeletons.
-- Legacy Streamlit UI (`app.py`) still runs.
 
 ## Verification (2026-10-13)
 - pytest 54/54, ruff clean, TypeScript clean, ESLint clean, `next build` compiles all 12 routes.

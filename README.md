@@ -19,10 +19,6 @@ Which instrument pairs are cointegrated on past data, does their spread mean-rev
 ```
 web/                       Next.js app: landing page (/) and research terminal (/app/*), hand-built SVG charts
 api/server.py              FastAPI JSON layer over the engine (single-user, in-memory session)
-app.py                     legacy Streamlit entry
-views/                     8 pages: overview, pair_discovery, strategy_lab, backtesting,
-                           risk, walk_forward, reports, settings_data
-ui/                        state.py (session + caching), runs.py (jobs), components.py (styling)
 src/quantpair/
   config.py                dataclass configs (JSON round-trip)
   data/                    market_data.py (yfinance, snapshots), validation.py (quality checks)
@@ -35,7 +31,7 @@ src/quantpair/
   reporting/               exports.py (CSV/JSON/experiment log), research_report.py
 tests/                     pytest suite (synthetic deterministic data, no network)
 ```
-The engine has no Streamlit dependency and is fully testable on its own.
+The engine has no web dependency and is fully testable on its own.
 
 ## Setup (Windows PowerShell)
 Prerequisites: Python 3.11+ (developed on 3.12) and internet access for live data.
@@ -66,19 +62,18 @@ Yahoo needs no key. For keyed history and live quotes, open **Data → Data prov
 
 Keys are kept on the API server, shown only masked, and, if "Remember" is ticked, saved to a gitignored `.env` (`ALPACA_API_KEY_ID`, `ALPACA_API_SECRET_KEY`, `FINNHUB_API_KEY`). The **Live** page polls quotes for a watchlist of pairs and shows the live spread, an indicative z-score against the daily-close window, and the signal state. The API only accepts browser requests from the local web app (`http://localhost:3000`); set `QP_CORS_ORIGINS` (comma separated) if you serve it elsewhere.
 
-The original Streamlit interface still works: `streamlit run app.py`.
-Open http://localhost:8501. On **Research Overview**, click **Run first analysis**. This downloads data, discovers pairs on the training split and backtests the selected pairs on the validation split.
 
 ## Using it
 | Task | Where |
 |---|---|
-| Download / refresh / validate data, edit the universe, save an offline snapshot, clear the cache | **Settings & Data** |
-| Discover pairs (universe, window, α, FDR q, half-life band, rank weights); diagnostics per pair | **Pair Discovery** |
-| Explore signals for one pair; save parameters to the experiment | **Strategy Lab** |
-| Backtest top-k FDR, raw-p (exploratory) or manual pairs on validation, train, final test or custom dates | **Backtesting** |
-| VaR/ES, exposure, attribution, cost/volatility/spread stress | **Risk Analytics** |
-| IS/validation/test table, walk-forward, robustness grid | **Walk-Forward Validation** |
-| Markdown report, CSV/JSON exports, experiment log and reproduction | **Research Reports** |
+| Download / refresh / validate data, edit the universe, save an offline snapshot, clear the cache | **Data** |
+| Discover pairs (universe, window, α, FDR q, half-life band, rank weights); diagnostics per pair | **Discovery** |
+| Explore signals for one pair; save parameters to the experiment | **Strategy** |
+| Backtest top-k FDR, raw-p (exploratory) or manual pairs on validation, train, final test or custom dates | **Backtest** |
+| Live quotes and indicative z-scores for a watchlist of pairs (API keys) | **Live** |
+| VaR/ES, exposure, attribution, cost/volatility/spread stress | **Risk** |
+| IS/validation/test table, walk-forward, robustness grid | **Walk-forward** |
+| Markdown report, CSV/JSON exports, experiment log and reproduction | **Reports** |
 
 ## Tests and lint
 ```powershell

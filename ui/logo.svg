@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="196" height="32" viewBox="0 0 196 32">
-  <rect x="1" y="7" width="18" height="18" fill="none" stroke="#e3a33b" stroke-width="1.5"/>
-  <path d="M5 21 L9 14 L12 18 L15 10" fill="none" stroke="#e3a33b" stroke-width="1.5"/>
-  <path d="M5 12 L9 17 L12 13 L15 21" fill="none" stroke="#5b9bd5" stroke-width="1.5" opacity="0.9"/>
-  <text x="28" y="21.5" font-family="IBM Plex Sans, Helvetica, Arial, sans-serif" font-size="15" font-weight="600"
-        letter-spacing="2.2" fill="#d8dde4">QUANTPAIR</text>
-  <text x="140" y="21.5" font-family="IBM Plex Mono, Menlo, monospace" font-size="10" letter-spacing="1"
-        fill="#5f6b7a">STAT·ARB</text>
-</svg>
