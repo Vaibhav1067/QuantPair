@@ -19,3 +19,27 @@ def test_bad_session_id_falls_back_to_default():
     c = TestClient(app)
     r = c.get("/api/status", headers={"X-Session": "../../etc/passwd"})
     assert r.status_code == 200
+
+
+def test_walkforward_runs_as_background_job(monkeypatch):
+    import time
+    from types import SimpleNamespace
+
+    import api.server as srv
+    from tests.conftest import make_prices
+
+    snap = SimpleNamespace(prices=make_prices(), is_snapshot=True, source="test", retrieved_at="", failed=[])
+    monkeypatch.setattr(srv, "load_snapshot", lambda: snap)
+    c, h = TestClient(app), {"X-Session": "wf-job"}
+    c.post("/api/config", json={"universe": ["Y", "X", "W"], "discovery": {"min_obs": 150}}, headers=h)
+    assert c.post("/api/data/load", json={"source": "snapshot"}, headers=h).status_code == 200
+    job = c.post("/api/walkforward", json={"walkforward": {"train_days": 200, "test_days": 60}}, headers=h).json()
+    assert job["state"] == "running"
+    for _ in range(300):
+        job = c.get(f"/api/jobs/{job['id']}").json()
+        if job["state"] != "running":
+            break
+        time.sleep(0.2)
+    assert job["state"] == "done", job
+    out = c.get("/api/walkforward", headers=h).json()
+    assert out["ran"] and out["summary"]["windows"] >= 1

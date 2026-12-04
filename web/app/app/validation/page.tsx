@@ -34,7 +34,24 @@ function WalkForward() {
   const res = useResource<any>("/api/walkforward");
   const job = useJob();
   const [w, setW] = useState<any>(null);
+  const [prog, setProg] = useState<{ progress: number; message: string } | null>(null);
   useEffect(() => { if (status && !w) setW(status.config.walkforward); }, [status]);
+  // The API runs walk-forward as a background job; poll it for progress.
+  const runWf = () => job.run(async () => {
+    let j = await api("/api/walkforward", { walkforward: w });
+    try {
+      while (j.state === "running") {
+        setProg(j);
+        await new Promise((ok) => setTimeout(ok, 700));
+        j = await api(`/api/jobs/${j.id}`);
+      }
+    } finally {
+      setProg(null);
+    }
+    if (j.state === "error") throw new Error(j.error);
+    res.setData(await api("/api/walkforward"));
+    await refresh();
+  });
   const r = res.data?.ran ? res.data : null;
   const warns = useMemo(() => {
     if (!r) return [];
@@ -57,7 +74,13 @@ function WalkForward() {
             <Field label="Selection" className="col-span-2"><Segmented value={w.selection} onChange={(v) => setW({ ...w, selection: v })} options={SEL} /></Field>
             <div className="col-span-2"><Toggle checked={w.expanding} onChange={(v) => setW({ ...w, expanding: v })} label="Expanding train window" /></div>
           </div>
-          <RunButton full loading={job.loading} onClick={() => job.run(async () => { res.setData(await api("/api/walkforward", { walkforward: w })); await refresh(); })}>Run walk-forward</RunButton>
+          <RunButton full loading={job.loading} onClick={runWf}>Run walk-forward</RunButton>
+          {prog && (
+            <div role="progressbar" aria-valuenow={Math.round(prog.progress * 100)} aria-valuemin={0} aria-valuemax={100} className="space-y-1.5">
+              <div className="h-1 bg-[#111827]/10"><div className="h-1 bg-[#0B2545] transition-all" style={{ width: `${prog.progress * 100}%` }} /></div>
+              <p className="num text-[11.5px] text-[#64748B]">{Math.round(prog.progress * 100)}% · {prog.message}</p>
+            </div>
+          )}
           <ErrorNote error={job.error} />
           </div>
         </Panel>

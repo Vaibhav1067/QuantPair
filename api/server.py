@@ -9,6 +9,7 @@ import os
 import re
 import sys
 import threading
+import uuid
 from collections import OrderedDict
 from collections.abc import MutableMapping
 from contextvars import ContextVar
@@ -572,13 +573,49 @@ def split_eval(body: dict):
     return records(t)
 
 
+# ---------- background jobs (long runs would otherwise hold an HTTP request open for minutes)
+_JOBS: OrderedDict[str, dict] = OrderedDict()
+
+
+def start_job(fn) -> dict:
+    """Run fn(progress) in a thread; poll GET /api/jobs/{id} for progress."""
+    jid = uuid.uuid4().hex[:12]
+    job = {"id": jid, "state": "running", "progress": 0.0, "message": "starting", "error": None}
+    _JOBS[jid] = job
+    while len(_JOBS) > 64:
+        _JOBS.popitem(last=False)
+
+    def progress(f: float, msg: str) -> None:
+        job.update(progress=round(float(f), 3), message=msg)
+
+    def run() -> None:
+        try:
+            fn(progress)
+            job.update(state="done", progress=1.0, message="done")
+        except Exception as exc:  # surfaced to the client through the job record
+            job.update(state="error", error=str(exc))
+
+    threading.Thread(target=run, daemon=True).start()
+    return job
+
+
+@app.get("/api/jobs/{jid}")
+def job_status(jid: str):
+    if jid not in _JOBS:
+        raise HTTPException(404, "Unknown job.")
+    return _JOBS[jid]
+
+
 @app.post("/api/walkforward")
 def wf(body: dict):
     p, c = need_data(), apply_cfg(body)
-    res = walk_forward(p, universe(), c.discovery, c.strategy, c.backtest, c.walkforward,
-                       final_test_start=splits()["test"][0])
-    S["wf"] = res
-    return wf_result()
+    st, uni, test_start = session_state(_SID.get()), universe(), splits()["test"][0]
+
+    def work(progress) -> None:
+        st["wf"] = walk_forward(p, uni, c.discovery, c.strategy, c.backtest, c.walkforward,
+                                final_test_start=test_start, progress=progress)
+
+    return start_job(work)
 
 
 @app.get("/api/walkforward")
