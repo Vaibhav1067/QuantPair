@@ -107,7 +107,7 @@ The suite contains 56 tests covering data validation, returns, hedge ratios, z-s
 ## Known limitations
 - Execution is close-to-close with linear costs: no market impact, partial fills, open prices or intraday data. This does not replicate a live broker.
 - No interest on cash or margin. Borrow availability and recalls are not modelled, and the borrow fee is a flat rate.
-- **Survivorship bias:** the universe is chosen today, so delisted names are missing.
+- **Survivorship bias:** the universe is chosen today, so delisted names are missing. Pairs that broke because one leg went bankrupt or was acquired never appear, which flatters both discovery and backtests. Every backtest carries this warning, and **Risk → stress scenarios** includes a "Delisting" case (the long leg goes to zero) to size the loss a survivor-only sample hides. A proper fix needs point-in-time index membership (for example CRSP), which is not freely available.
 - Yahoo adjusted prices are restated over time, and the provider can rate-limit or change without notice.
 - Engle–Granger tests one orientation (y = first ticker), which is chosen deterministically.
 - Walk-forward discovery runs in parallel processes and is cached: about 20 s for 15 tickers over 20 windows (91 s serially), and under 1 s for a rerun with only strategy or cost changes. Results are identical to a serial run (tested).

@@ -70,7 +70,9 @@ def research_warnings(res: BacktestResult, grid: pd.DataFrame | None = None) -> 
             w.append(f"Sharpe changes sign across {len(grid)} tested variants - results are parameter-sensitive.")
         elif len(sh) > 1 and sh.std() > 0.5:
             w.append(f"Sharpe dispersion across variants is high (std {sh.std():.2f}).")
-    if not w:
+    w.append("Survivorship bias: the universe is today's listed names, so pairs that broke because a leg "
+             "was delisted or went bankrupt are missing; see the Delisting stress scenario on Risk.")
+    if len(w) == 1:
         w.append("No automatic red flags - this is not evidence of robustness on its own.")
     return w
 

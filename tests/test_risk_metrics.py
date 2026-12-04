@@ -28,3 +28,16 @@ def test_trade_costs_and_config_roundtrip():
     cfg = ExperimentConfig()
     cfg.backtest.costs.fee_bps = 7
     assert ExperimentConfig.from_dict(cfg.to_dict()) == cfg
+
+
+def test_delisting_scenario_loses_long_notional(prices):
+    from quantpair.config import StrategyConfig
+    from quantpair.risk.stress_testing import pair_scenarios
+    from quantpair.strategy.pairs_strategy import build_pair_signals
+
+    fit = (prices.index[0], prices.index[299])
+    sig = build_pair_signals(prices, "Y", "X", StrategyConfig(lookback=20), fit, fit)
+    out = pair_scenarios(sig, 10_000).set_index("scenario")
+    row = out.loc["Delisting (survivorship)"]
+    # losing the whole long leg is bounded by the budget and is the worst listed scenario
+    assert 0 < row["loss"] <= 10_000 and row["loss"] == out["loss"].max()
