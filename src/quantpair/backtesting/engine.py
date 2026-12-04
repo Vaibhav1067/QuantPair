@@ -31,7 +31,7 @@ import pandas as pd
 
 from quantpair.backtesting.costs import daily_borrow_rate
 from quantpair.backtesting.metrics import performance_metrics
-from quantpair.config import BacktestConfig
+from quantpair.config import TRADING_DAYS, BacktestConfig
 from quantpair.strategy.pairs_strategy import PairSignals
 from quantpair.strategy.position_sizing import hedge_shares
 
@@ -87,7 +87,12 @@ def run_backtest(prices: pd.DataFrame, signals: list[PairSignals], cfg: Backtest
     ix = np.array([col[s.x] for s in signals], dtype=int)
 
     c = cfg.costs
-    fee_r, slip_r, borrow_r = c.fee_bps / 1e4, c.slippage_bps / 1e4, daily_borrow_rate(c)
+    fee_r, slip_r = c.fee_bps / 1e4, c.slippage_bps / 1e4
+    # Per-ticker borrow rate (hard-to-borrow overrides) and volatility-scaled slippage per leg.
+    borrow_r = np.array([daily_borrow_rate(c) if t not in c.borrow_overrides
+                         else float(c.borrow_overrides[t]) / 1e4 / TRADING_DAYS for t in tickers])
+    vol = np.log(full.ffill()).diff().rolling(20, min_periods=5).std().shift(1)  # known before the trade
+    slip_leg = slip_r + c.vol_slippage_mult * np.nan_to_num(vol.loc[dates].to_numpy(float))
     cash = float(cfg.initial_capital)
     nY, nX = np.zeros(P), np.zeros(P)
     pos = np.zeros(P, dtype=int)
@@ -102,7 +107,7 @@ def run_backtest(prices: pd.DataFrame, signals: list[PairSignals], cfg: Backtest
     for i in range(n):
         py, px = val[i, iy], val[i, ix]
         g = np.nan_to_num(nY * (py - val[i - 1, iy]) + nX * (px - val[i - 1, ix])) if i else np.zeros(P)
-        bc = np.nan_to_num(np.maximum(-nY, 0) * py + np.maximum(-nX, 0) * px) * borrow_r
+        bc = np.nan_to_num(np.maximum(-nY, 0) * py * borrow_r[iy] + np.maximum(-nX, 0) * px * borrow_r[ix])
         cash -= bc.sum()
         borrows[i] = bc.sum()
         g_pnl[i], net_pnl[i], p_cost[i] = g, g - bc, bc
@@ -143,17 +148,17 @@ def run_backtest(prices: pd.DataFrame, signals: list[PairSignals], cfg: Backtest
                     newY, newX = hedge_shares(want, budget, ry, rx, b)
             dY, dX = newY - nY[j], newX - nX[j]
             notional = abs(dY) * ry + abs(dX) * rx
-            fee_c, slip_c = notional * fee_r, notional * slip_r
+            sy, sx = slip_leg[i, iy[j]], slip_leg[i, ix[j]]
+            fee_c, slip_c = notional * fee_r, abs(dY) * ry * sy + abs(dX) * rx * sx
             cash -= dY * ry + dX * rx + fee_c + slip_c
             fees[i] += fee_c
             slips[i] += slip_c
             traded[i] += notional
             net_pnl[i, j] -= fee_c + slip_c
             p_cost[i, j] += fee_c + slip_c
-            rate = fee_r + slip_r
             if pos[j] != 0 and open_tr[j] is not None:
                 tr = open_tr[j]
-                tr["costs"] += (abs(nY[j]) * ry + abs(nX[j]) * rx) * rate
+                tr["costs"] += abs(nY[j]) * ry * (fee_r + sy) + abs(nX[j]) * rx * (fee_r + sx)
                 tr.update(exit_date=dates[i], exit_reason=reason, exit_z=zsig[i, j],
                           holding_days=i - tr.pop("_i"), open=False)
                 trades.append(tr)
@@ -165,7 +170,7 @@ def run_backtest(prices: pd.DataFrame, signals: list[PairSignals], cfg: Backtest
                     "exit_date": pd.NaT, "exit_reason": "", "entry_z": zsig[i, j], "exit_z": np.nan,
                     "beta": beta[i, j], "shares_y": newY, "shares_x": newX,
                     "entry_notional": abs(newY) * ry + abs(newX) * rx, "holding_days": 0,
-                    "gross_pnl": 0.0, "costs": (abs(newY) * ry + abs(newX) * rx) * rate,
+                    "gross_pnl": 0.0, "costs": abs(newY) * ry * (fee_r + sy) + abs(newX) * rx * (fee_r + sx),
                     "borrow": 0.0, "open": True, "_i": i}
             nY[j], nX[j], pos[j] = newY, newX, want
 

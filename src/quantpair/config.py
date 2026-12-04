@@ -92,6 +92,14 @@ class CostConfig:
     fee_bps: float = 1.0               # commission/fees per unit traded notional
     slippage_bps: float = 5.0          # half-spread + impact per unit traded notional
     borrow_bps_annual: float = 25.0    # stock-loan fee on short notional, charged daily
+    vol_slippage_mult: float = 0.0     # extra slippage = mult x trailing 20d daily vol of that leg
+    borrow_overrides: dict = field(default_factory=dict)  # {"TICKER": bps/yr} for hard-to-borrow names
+
+    def __post_init__(self) -> None:
+        self.borrow_overrides = {str(k).upper(): float(v) for k, v in dict(self.borrow_overrides).items()}
+        if min([self.fee_bps, self.slippage_bps, self.borrow_bps_annual, self.vol_slippage_mult,
+                *self.borrow_overrides.values()]) < 0:
+            raise ValueError("Costs must be non-negative.")
 
 
 @dataclass

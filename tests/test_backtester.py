@@ -85,3 +85,23 @@ def test_sharpe_zero_vol_and_value():
     assert sharpe_ratio(pd.Series([0.001] * 50)) is None
     r = pd.Series(np.tile([0.01, -0.005], 25))
     assert np.isclose(sharpe_ratio(r), r.mean() / r.std() * np.sqrt(252))
+
+
+def test_hard_to_borrow_override_applies_to_that_ticker_only():
+    c = CostConfig(0, 0, borrow_bps_annual=252, borrow_overrides={"X": 2520})  # X: 10 bp per session
+    r = run_backtest(px([100.0] * 6), [manual_signals(DATES, "Y", "X", [1] * 6)], cfg(costs=c))
+    assert np.isclose(r.costs["borrow"].iloc[2], N * 50 * 10e-4)
+
+
+def test_volatility_scaled_slippage_charges_volatile_leg_more():
+    idx = pd.bdate_range("2024-01-01", periods=40)
+    rng = np.random.default_rng(1)
+    p = pd.DataFrame({"Y": 100 * np.exp(np.cumsum(rng.normal(0, 0.03, 40))), "X": [50.0] * 40}, index=idx)
+    pos = [0] * 30 + [1] * 10
+    flat = run_backtest(p, [manual_signals(idx, "Y", "X", pos)], cfg(costs=CostConfig(0, 0, 0)))
+    volc = run_backtest(p, [manual_signals(idx, "Y", "X", pos)], cfg(costs=CostConfig(0, 0, 0, vol_slippage_mult=0.5)))
+    entry = flat.trades.iloc[0]
+    # X never moves, so only the Y leg pays: about 0.5 x 3% daily vol on its entry notional
+    assert flat.costs["slippage"].sum() == 0
+    assert 0.5 * 0.02 * abs(entry["shares_y"]) * p["Y"].iloc[31] < volc.costs["slippage"].iloc[31]
+    assert np.isclose(volc.equity.diff().iloc[1:], volc.pair_pnl.sum(axis=1).iloc[1:]).all()

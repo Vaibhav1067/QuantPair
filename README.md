@@ -98,15 +98,15 @@ The suite contains 56 tests covering data validation, returns, hedge ratios, z-s
 - Prices are split- and dividend-adjusted closes; adjusted and unadjusted prices are never mixed. Missing sessions stay missing, and a leg with no price cannot trade that day.
 - Pair selection and hedge fitting use only the fit window. The fit window is stored with every result.
 - The optional trend term (`coint_trend="ct"`) adds γt to the hedge regression. The traded spread then subtracts the γt extrapolated from the fit window, which assumes the drift rate persists.
-- Costs: fee and slippage bps on traded notional, charged per leg; borrow bps per year on short notional, charged daily. Defaults are 1, 5 and 25 bps.
+- Costs: fee and slippage bps on traded notional, charged per leg; borrow bps per year on short notional, charged daily. Defaults are 1, 5 and 25 bps. Optional: `vol_slippage_mult` adds slippage proportional to each leg's trailing 20-day volatility (measured before the trade), so volatile names cost more to trade, and `borrow_overrides` sets a higher borrow fee for hard-to-borrow tickers.
 - Capital: each new position gets `alloc_per_pair × equity` of gross exposure, and an entry is rejected if total gross would exceed `max_gross_leverage × equity`. Rejected signals are skipped, not entered late.
 - Shares stay fixed while a position is open (no re-hedging). Positions are liquidated at the end of a test, or carried and marked as open if you choose that.
 - The risk-free rate defaults to 0 and is configurable.
 - Walk-forward liquidates at each window boundary and carries equity forward.
 
 ## Known limitations
-- Execution is close-to-close with linear costs: no market impact, partial fills, open prices or intraday data. This does not replicate a live broker.
-- No interest on cash or margin. Borrow availability and recalls are not modelled, and the borrow fee is a flat rate.
+- Execution is close-to-close. Costs are linear in notional (optionally volatility-scaled); there is no size-dependent market impact, because the data has no volume or bid–ask quotes. No partial fills, open prices or intraday data. This does not replicate a live broker.
+- No interest on cash or margin. Borrow availability and recalls are not modelled; borrow fees are a flat rate with optional per-ticker overrides.
 - **Survivorship bias:** the universe is chosen today, so delisted names are missing. Pairs that broke because one leg went bankrupt or was acquired never appear, which flatters both discovery and backtests. Every backtest carries this warning, and **Risk → stress scenarios** includes a "Delisting" case (the long leg goes to zero) to size the loss a survivor-only sample hides. A proper fix needs point-in-time index membership (for example CRSP), which is not freely available.
 - Yahoo adjusted prices are restated over time, and the provider can rate-limit or change without notice.
 - Engle–Granger tests one orientation (y = first ticker), which is chosen deterministically.

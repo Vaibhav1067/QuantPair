@@ -32,11 +32,11 @@ export function StrategyFields({ s, set }: { s: Strat; set: (s: Strat) => void }
 }
 
 export type BT = { initial_capital: number; alloc_per_pair: number; max_gross_leverage: number; execution_lag: number;
-  risk_free_rate: number; close_at_end: boolean; costs: { fee_bps: number; slippage_bps: number; borrow_bps_annual: number } };
+  risk_free_rate: number; close_at_end: boolean; costs: { fee_bps: number; slippage_bps: number; borrow_bps_annual: number; vol_slippage_mult: number; borrow_overrides: Record<string, number> } };
 
 export function BacktestFields({ b, set }: { b: BT; set: (b: BT) => void }) {
   const u = (k: keyof BT, v: any) => set({ ...b, [k]: v });
-  const uc = (k: keyof BT["costs"], v: number) => set({ ...b, costs: { ...b.costs, [k]: v } });
+  const uc = (k: keyof BT["costs"], v: any) => set({ ...b, costs: { ...b.costs, [k]: v } });
   return (
     <div className="grid grid-cols-2 gap-3">
       <Field label="Capital ($)"><NumInput value={b.initial_capital} step={100000} onChange={(v) => u("initial_capital", v)} /></Field>
@@ -48,6 +48,13 @@ export function BacktestFields({ b, set }: { b: BT; set: (b: BT) => void }) {
         <Field label="Max gross" hint="× equity"><NumInput value={b.max_gross_leverage} step={0.1} onChange={(v) => u("max_gross_leverage", v)} /></Field>
         <Field label="Execution lag" hint="sessions ≥ 1"><NumInput value={b.execution_lag} onChange={(v) => u("execution_lag", v)} /></Field>
         <Field label="Borrow (bps/yr)"><NumInput value={b.costs.borrow_bps_annual} step={5} onChange={(v) => uc("borrow_bps_annual", v)} /></Field>
+        <Field label="Vol slippage" hint="× 20d daily vol, per leg"><NumInput value={b.costs.vol_slippage_mult} step={0.05} onChange={(v) => uc("vol_slippage_mult", v)} /></Field>
+        <Field label="Hard to borrow" hint="TICKER:bps/yr, comma separated" className="col-span-2">
+          <input key={JSON.stringify(b.costs.borrow_overrides)} defaultValue={Object.entries(b.costs.borrow_overrides ?? {}).map(([k, v]) => `${k}:${v}`).join(", ")}
+            onBlur={(e) => uc("borrow_overrides", Object.fromEntries(e.target.value.split(",").map((s) => s.split(":").map((x) => x.trim()))
+              .filter(([k, v]) => k && v && isFinite(+v)).map(([k, v]) => [k.toUpperCase(), +v])))}
+            placeholder="e.g. GME:500" className="h-9 w-full rounded-[3px] border border-[#111827]/20 bg-[#FAF9F6] px-2.5 text-[13.5px] outline-none focus:border-[#0B2545]" />
+        </Field>
         <Field label="Risk-free (ann.)"><NumInput value={b.risk_free_rate} step={0.005} onChange={(v) => u("risk_free_rate", v)} /></Field>
         <Field label="End of test"><Toggle checked={b.close_at_end} onChange={(v) => u("close_at_end", v)} label="Liquidate" /></Field>
       </Advanced>
