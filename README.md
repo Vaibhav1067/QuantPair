@@ -147,3 +147,6 @@ The test regresses `y = α + γt + βx` and uses Engle–Granger with `trend="ct
 
 - **It fixes the intended case.** GLD/IAU goes from p = 0.17 to p = 0.001 (q = 0.03) once the fee drift is modelled. Its half-life is about 0.5 days, though, so it fails the tradeability band and is not traded.
 - **It also inflates false positives.** Unrelated trending assets (VOO/GOOG, SPY/GOOG) become "cointegrated around a trend". Their good validation result did not survive walk-forward (−4.3%). The default therefore stays constant-only; use the trend option deliberately, for near-identical assets.
+
+## License
+MIT, see [LICENSE](LICENSE). Research software, not investment advice.
