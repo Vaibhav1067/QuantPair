@@ -1,9 +1,23 @@
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
+/** Random per-browser id so each user gets separate research state on the API.
+ *  Also stored as a cookie, which download links send automatically. */
+function sessionId(): string {
+  if (typeof window === "undefined") return "default";
+  let id = localStorage.getItem("qp_sid");
+  if (!id) {
+    id = crypto.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36); // randomUUID needs https or localhost
+    localStorage.setItem("qp_sid", id);
+  }
+  document.cookie = `qp_sid=${id}; path=/; SameSite=Lax; max-age=31536000`;
+  return id;
+}
+
 export async function api<T = any>(path: string, body?: unknown): Promise<T> {
+  const sid = sessionId();
   const r = await fetch(API + path, {
     method: body === undefined ? "GET" : "POST",
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers: body === undefined ? { "X-Session": sid } : { "Content-Type": "application/json", "X-Session": sid },
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
   });

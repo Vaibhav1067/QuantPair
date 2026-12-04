@@ -6,7 +6,12 @@ Single-user local research tool: state lives in process memory.
 from __future__ import annotations
 
 import os
+import re
 import sys
+import threading
+from collections import OrderedDict
+from collections.abc import MutableMapping
+from contextvars import ContextVar
 from dataclasses import asdict, replace
 from pathlib import Path
 
@@ -77,8 +82,63 @@ app = FastAPI(title="QuantPair API", version="0.1.0")
 # Only the local web app may call the API: it can store provider keys and spend their quota.
 _ORIGINS = os.environ.get("QP_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
 app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in _ORIGINS if o.strip()],
-                   allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
-S: dict = {"cfg": ExperimentConfig()}
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type", "X-Session"],
+                   allow_credentials=True)
+
+# ---------- per-browser research state
+# Each browser sends a random id (X-Session header, or the qp_sid cookie for download links), so
+# separate users no longer overwrite each other's data and results.
+MAX_SESSIONS = int(os.environ.get("QP_MAX_SESSIONS", "16"))
+_SESSIONS: OrderedDict[str, dict] = OrderedDict()
+_SID: ContextVar[str] = ContextVar("qp_sid", default="default")
+_SID_OK = re.compile(r"[A-Za-z0-9-]{1,64}")
+
+
+def session_state(sid: str) -> dict:
+    """State for one session; least recently used sessions are dropped beyond MAX_SESSIONS."""
+    with _SESSIONS_LOCK:
+        if sid not in _SESSIONS:
+            _SESSIONS[sid] = {"cfg": ExperimentConfig()}
+            while len(_SESSIONS) > MAX_SESSIONS:
+                _SESSIONS.popitem(last=False)
+        _SESSIONS.move_to_end(sid)
+        return _SESSIONS[sid]
+
+
+class _SessionProxy(MutableMapping):
+    """Dict-like view of the current request's session state."""
+
+    def _d(self) -> dict:
+        return session_state(_SID.get())
+
+    def __getitem__(self, k):
+        return self._d()[k]
+
+    def __setitem__(self, k, v):
+        self._d()[k] = v
+
+    def __delitem__(self, k):
+        del self._d()[k]
+
+    def __iter__(self):
+        return iter(self._d())
+
+    def __len__(self):
+        return len(self._d())
+
+
+_SESSIONS_LOCK = threading.Lock()
+S = _SessionProxy()
+
+
+@app.middleware("http")
+async def _bind_session(request, call_next):
+    sid = request.headers.get("x-session") or request.cookies.get("qp_sid") or "default"
+    token = _SID.set(sid if _SID_OK.fullmatch(sid) else "default")
+    try:
+        return await call_next(request)
+    finally:
+        _SID.reset(token)
 
 
 # ---------- helpers
