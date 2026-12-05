@@ -7,9 +7,9 @@
 - Web: Next.js landing page (globe, real walk-forward figure, findings) and a 9-page terminal (Overview, Discovery, Strategy, Backtest, Live, Risk, Walk-forward, Reports, Data) with custom SVG charts, headline numbers, mobile menu and loading skeletons.
 
 ## Verification (2026-12-04)
-- pytest 65 passed + 2 live-key tests skipped (no keys), ruff clean, ESLint clean, `next build` OK, npm audit 0.
+- pytest 67 passed + 2 live-key tests skipped (no keys); Playwright browser tests 2/2, ruff clean, ESLint clean, `next build` OK, npm audit 0.
 - `docker compose up --build` serves API + web; data load and discovery verified in containers.
-- CI (GitHub Actions) is configured to run ruff, pytest, eslint, next build and npm audit on every push.
+- CI (GitHub Actions) runs ruff, pytest, eslint, next build, npm audit and the Playwright browser tests; green on main.
 - Live provider calls are tested against mocked HTTP; real-key tests exist but need keys to run.
 
 ## Added 2026-12-04
@@ -18,6 +18,16 @@
 - Costs: volatility-scaled slippage per leg, per-ticker hard-to-borrow fees.
 - API: per-browser session state (LRU-capped), walk-forward as a background job with progress.
 - Streamlit UI removed; MIT license; Docker; README screenshots + tour GIF.
+
+## Added 2026-12-05
+- Johansen critical values calibrated by simulation (statsmodels' tabulated ones over-reject ~13-23%).
+- Offline synthetic demo dataset with known answers (Data -> Load demo data).
+- Playwright browser tests (landing; demo -> discovery -> walk-forward), run in CI.
+- api/server.py split into api/state.py + api/routes/{data,research,validation,reports}.py.
+
+## Notes
+- Windows npm drops Linux-only lockfile entries (@emnapi/*). After changing web deps on Windows,
+  regenerate the lock in Linux (Docker node:22-alpine `npm install --package-lock-only`) or CI's npm ci fails.
 
 ## Decisions
 - Price field: adjusted close only. Execution at close t+lag (lag ≥ 1).
