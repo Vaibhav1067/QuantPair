@@ -25,7 +25,7 @@ def test_walkforward_runs_as_background_job(monkeypatch):
     import time
     from types import SimpleNamespace
 
-    import api.server as srv
+    import api.routes.data as srv
     from tests.conftest import make_prices
 
     snap = SimpleNamespace(prices=make_prices(), is_snapshot=True, source="test", retrieved_at="", failed=[])
@@ -48,7 +48,7 @@ def test_walkforward_runs_as_background_job(monkeypatch):
 def test_discovery_table_exposes_johansen_and_break(monkeypatch):
     from types import SimpleNamespace
 
-    import api.server as srv
+    import api.routes.data as srv
     from tests.conftest import make_prices
 
     snap = SimpleNamespace(prices=make_prices(), is_snapshot=True, source="test", retrieved_at="", failed=[])

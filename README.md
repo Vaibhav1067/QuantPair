@@ -28,7 +28,9 @@ Which instrument pairs are cointegrated on past data, does their spread mean-rev
 ## Architecture
 ```
 web/                       Next.js app: landing page (/) and research terminal (/app/*), hand-built SVG charts
-api/server.py              FastAPI JSON layer over the engine (in-memory state per browser session, LRU-capped)
+api/server.py              FastAPI app: CORS, session middleware, routers
+api/state.py               per-browser state (in memory, LRU-capped) and shared helpers
+api/routes/                data, research (discovery/backtest/risk), validation (jobs, walk-forward), reports
 src/quantpair/
   config.py                dataclass configs (JSON round-trip)
   data/                    market_data.py (yfinance, snapshots), validation.py (quality checks)
