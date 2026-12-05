@@ -71,3 +71,15 @@ def test_cusum_flags_structural_break():
             z[t] = 0.9 * z[t - 1] + g.normal()
         null.append(cusum_break_pvalue(z) < 0.05)
     assert np.mean(null) <= 0.08
+
+
+def test_johansen_size_on_independent_random_walks():
+    import pandas as pd
+
+    hits = 0
+    for s in range(60):
+        g = np.random.default_rng(500 + s)
+        px = pd.DataFrame({"A": 100 + np.cumsum(g.normal(0, 1, 800)), "B": 100 + np.cumsum(g.normal(0, 1, 800))},
+                          index=pd.bdate_range("2020-01-01", periods=800))
+        hits += bool(discover_pairs(px, DiscoveryConfig()).table.iloc[0]["johansen_pass"])
+    assert hits / 60 <= 0.12  # statsmodels' tabulated values reject ~13% here

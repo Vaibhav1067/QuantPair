@@ -14,7 +14,10 @@ Statistical notes
   pairs declared significant. It assumes independent or positively dependent
   p-values; pairs sharing a leg are dependent, so q-values are approximate.
 * Johansen trace test (r = 0 vs r >= 1, 95%) is a second, orientation-free
-  check; it is reported and can optionally gate eligibility.
+  check; it is reported and can optionally gate eligibility. statsmodels'
+  tabulated critical values assume trending (drifting) levels and reject
+  ~13-23% of independent driftless random walks at a nominal 5%; we use
+  95% quantiles simulated for driftless walks instead (stable for n=300-2500).
 * CUSUM test on the spread, scaled by its AR(1) long-run variance (the plain
   OLS-residual CUSUM assumes iid errors and rejects every mean-reverting
   spread), flags a level shift inside the discovery window; low p = unstable.
@@ -79,6 +82,11 @@ def eligible_tickers(prices: pd.DataFrame, cfg: DiscoveryConfig) -> tuple[list[s
     return ok, excluded
 
 
+# Simulated 95% quantiles of the r=0 trace statistic for two independent driftless random walks
+# (600 draws each at n = 300, 800, 1500, 2500; max of the per-n quantiles, rounded up).
+JOHANSEN_CV95 = {0: 18.3, 1: 24.3}
+
+
 def cusum_break_pvalue(spread: np.ndarray) -> float:
     """P-value of 'no level shift' via sup|partial sums| / sqrt(n * long-run var) -> Kolmogorov law."""
     e = np.asarray(spread, float) - np.mean(spread)
@@ -119,8 +127,8 @@ def analyze_pair(y: pd.Series, x: pd.Series, cfg: DiscoveryConfig) -> dict:
         price_corr=float(df["y"].corr(df["x"])), beta=fit.beta, intercept=fit.intercept, trend=fit.trend,
         r2=fit.r2, eg_stat=float(eg_stat), eg_pvalue=float(eg_p),
         adf_stat=float(adf_stat), adf_pvalue_naive=float(adf_p),
-        johansen_trace=float(jo.lr1[0]), johansen_cv95=float(jo.cvt[0, 1]),
-        johansen_pass=bool(jo.lr1[0] > jo.cvt[0, 1]), break_pvalue=float(break_p),
+        johansen_trace=float(jo.lr1[0]), johansen_cv95=JOHANSEN_CV95.get(det, float(jo.cvt[0, 1])),
+        johansen_pass=bool(jo.lr1[0] > JOHANSEN_CV95.get(det, jo.cvt[0, 1])), break_pvalue=float(break_p),
         half_life=hl.value, half_life_valid=hl.valid, half_life_note=hl.reason,
         spread_std=float(spread.std()), beta_cv=beta_cv, beta_sign_flip=sign_flip)
     return row
