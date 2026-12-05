@@ -59,3 +59,11 @@ def test_discovery_table_exposes_johansen_and_break(monkeypatch):
     c.post("/api/discovery", json={}, headers=h)
     row = c.get("/api/discovery", headers=h).json()["rows"][0]
     assert {"johansen_pass", "break_pvalue"} <= row.keys()
+
+
+def test_demo_data_finds_planted_pairs():
+    c, h = TestClient(app), {"X-Session": "demo"}
+    assert c.post("/api/data/load", json={"source": "demo"}, headers=h).status_code == 200
+    c.post("/api/discovery", json={}, headers=h)
+    elig = {r["pair"] for r in c.get("/api/discovery", headers=h).json()["rows"] if r["eligible"]}
+    assert {"SYN1/SYN2", "SYN3/SYN4"} <= elig and "SYN7/SYN8" not in elig

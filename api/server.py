@@ -39,6 +39,7 @@ from quantpair.config import (  # noqa: E402
     _from_dict,
 )
 from quantpair.data import providers  # noqa: E402
+from quantpair.data.demo import DEMO_TICKERS, demo_price_data  # noqa: E402
 from quantpair.data.market_data import DataFetchError, fetch_prices, load_snapshot, save_snapshot, snapshot_info  # noqa: E402
 from quantpair.data.validation import clean_prices  # noqa: E402
 from quantpair.reporting.exports import csv_bytes, load_experiments, make_experiment, save_experiment, to_jsonable  # noqa: E402
@@ -273,7 +274,10 @@ def load(body: dict):
     c.start = body.get("start", c.start)
     c.end = body.get("end", c.end) or None
     try:
-        if body.get("source") == "snapshot":
+        if body.get("source") == "demo":
+            data = demo_price_data()
+            c.universe = list(DEMO_TICKERS)
+        elif body.get("source") == "snapshot":
             data = load_snapshot()
         elif body.get("source") == "alpaca":
             data = providers.fetch_prices_alpaca(list(dict.fromkeys(c.universe + [BENCHMARK])), c.start, c.end)

@@ -25,10 +25,11 @@ export default function Data() {
   useEffect(() => { if (status?.data && !pick.length) setPick(status.data.tickers.slice(0, 4)); }, [status?.data]);
   useEffect(() => { if (pick.length && status?.loaded) api(`/api/data/prices?tickers=${pick.join(",")}`).then(setPx).catch(() => {}); }, [pick, status?.data?.retrieved_at]);
 
-  const load = (source: "live" | "snapshot") => job.run(async () => {
+  const load = (source: "live" | "snapshot" | "demo") => job.run(async () => {
     setStatus(await api("/api/data/load", { source: source === "live" ? src : source, universe: uni.split(",").map((x) => x.trim()).filter(Boolean), start, end: end || null }));
     await quality.reload();
-    setMsg(source === "live" ? "Live data loaded and validated. Downstream results were cleared." : "Snapshot loaded.");
+    setMsg(source === "live" ? "Live data loaded and validated. Downstream results were cleared."
+      : source === "demo" ? "Synthetic demo data loaded: SYN1/SYN2 and SYN3/SYN4 are cointegrated by construction, SYN5/SYN6 breaks halfway, SYN7/SYN8 are independent." : "Snapshot loaded.");
   });
   const d = status?.data;
   return (
@@ -53,6 +54,7 @@ export default function Data() {
           <Field label="End (blank = today)"><input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className="num h-9 rounded-md border border-input bg-surface-2 px-3 text-[13px] [color-scheme:dark]" /></Field>
           <RunButton loading={job.loading} onClick={() => load("live")}><CloudDownload className="size-3.5" />Download from {src === "alpaca" ? "Alpaca" : "Yahoo"}</RunButton>
           {status?.snapshot && <RunButton variant="outline" loading={job.loading} onClick={() => load("snapshot")}><Database className="size-3.5" />Load snapshot</RunButton>}
+          <RunButton variant="outline" loading={job.loading} onClick={() => load("demo")}><Database className="size-3.5" />Load demo data (synthetic, offline)</RunButton>
           {d && !d.is_snapshot && <RunButton variant="outline" onClick={() => job.run(async () => { await api("/api/data/snapshot", {}); await refresh(); setMsg("Snapshot saved to data/ (gitignored)."); })}><Save className="size-3.5" />Save snapshot</RunButton>}
         </div>
         <div className="mt-4 space-y-3">

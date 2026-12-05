@@ -58,6 +58,9 @@ docker compose up --build
 ```
 Then open http://localhost:3000. Price snapshots (`data/`) and the experiment log (`reports/`) are mounted from the host. Provider keys are read from a `.env` file in the repo root if it exists; keys typed into the app while it runs in Docker last until the container stops.
 
+### Demo data (offline)
+**Data → Load demo data** loads a synthetic dataset with known answers: SYN1/SYN2 and SYN3/SYN4 are cointegrated by construction, SYN5/SYN6 breaks halfway through, and SYN7/SYN8 are independent. No network or keys are needed, and the browser tests use it.
+
 ## Run
 The primary interface is a Next.js web app (landing page + research terminal) built with Tailwind and hand-built SVG charts, talking to a FastAPI layer over the engine. Prerequisite: Node.js 20+.
 
@@ -95,7 +98,9 @@ Keys are kept on the API server, shown only masked, and, if "Remember" is ticked
 ```powershell
 python -m pytest -q
 ruff check .
+npm --prefix web run build; npm --prefix web run test:e2e   # browser tests (Playwright)
 ```
+The browser tests start the API and the built web app, load the demo data, run discovery and a walk-forward, and check the results render. Locally they can use installed Chrome: set `PW_CHANNEL=chrome`.
 The suite contains 67 tests covering data validation, returns, hedge ratios, z-score leakage, half-life, BH correction, discovery-window isolation, signal orientation, hand-computed backtest P&L, costs on both legs, borrow fees, execution lag, capital limits, the equity identity, end-of-test policy, Sharpe edge cases, VaR/ES, walk-forward chronology, future-data invariance, reproducibility, parallel-vs-serial equality, Kalman causality, regime causality, ML label/feature leakage, trend recovery, trend-cointegration detection and trend extrapolation from the fit window only, and the data-provider adapters and live monitor (against mocked HTTP, no keys needed), plus key-value validation, the CORS allow-list, per-session state isolation, the background walk-forward job, Johansen agreement, structural-break detection and false-alarm rate, the delisting stress, volatility-scaled slippage and hard-to-borrow fees. `tests/test_providers_live.py` calls the real Alpaca and Finnhub APIs and runs only when keys are set (it is skipped otherwise).
 
 ## The mathematics, briefly
