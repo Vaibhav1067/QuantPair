@@ -4,6 +4,10 @@ updates:
     directory: /web
     schedule:
       interval: weekly
+    ignore:
+      # Next 15 type-checks with TypeScript 5; major bumps need a Next upgrade first.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: pip
     directory: /
     schedule:
