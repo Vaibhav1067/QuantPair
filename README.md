@@ -60,6 +60,9 @@ docker compose up --build
 ```
 Then open http://localhost:3000. Price snapshots (`data/`) and the experiment log (`reports/`) are mounted from the host. Provider keys are read from a `.env` file in the repo root if it exists; keys typed into the app while it runs in Docker last until the container stops.
 
+### Deploy a public demo
+See [deploy/README.md](deploy/README.md) for a one-server AWS setup with HTTPS. `QP_PUBLIC=1` limits visitors to synthetic data and disables provider keys.
+
 ### Demo data (offline)
 **Data → Load demo data** loads a synthetic dataset with known answers: SYN1/SYN2 and SYN3/SYN4 are cointegrated by construction, SYN5/SYN6 breaks halfway through, and SYN7/SYN8 are independent. No network or keys are needed, and the browser tests use it.
 

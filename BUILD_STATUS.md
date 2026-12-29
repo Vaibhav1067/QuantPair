@@ -41,8 +41,7 @@
 
 ## Outstanding / ideas
 - Verify Alpaca/Finnhub with real keys.
-- Deploy (web + API).
-- Per-user keys or rate limiting before any public deployment.
+- Launch the AWS server (deploy/README.md); needs the user's AWS account. The Docker files in deploy/ have not been run yet.
 
 ## Resume
 ```
