@@ -13,6 +13,7 @@ from fastapi import (  # noqa: E402
     HTTPException,
 )
 
+from api.public import is_public  # noqa: E402
 from api.state import J, S, apply_cfg, need_data, records, series, splits, status  # noqa: E402
 from quantpair.config import (  # noqa: E402
     BENCHMARK,
@@ -54,6 +55,8 @@ def reset_config():
 @router.post("/api/data/load")
 def load(body: dict):
     c = S["cfg"]
+    if is_public() and body.get("source") != "demo":
+        raise HTTPException(403, "The public demo only has the synthetic demo data.")
     if body.get("universe"):
         c.universe = [t.strip().upper() for t in body["universe"] if t.strip()]
     c.start = body.get("start", c.start)

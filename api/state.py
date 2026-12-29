@@ -18,6 +18,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from fastapi import HTTPException  # noqa: E402
 
+from api.public import is_public  # noqa: E402
 from quantpair.config import (  # noqa: E402
     UNIVERSE_PRESETS,
     BacktestConfig,
@@ -156,7 +157,7 @@ def apply_cfg(body: dict) -> ExperimentConfig:
 
 
 def status() -> dict:
-    base = {"config": asdict(S["cfg"]), "presets": UNIVERSE_PRESETS, "snapshot": snapshot_info(),
+    base = {"config": asdict(S["cfg"]), "presets": UNIVERSE_PRESETS, "snapshot": snapshot_info(), "public": is_public(),
             "loaded": "prices" in S}
     if "prices" in S:
         p, rep, meta = S["prices"], S["report"], S["meta"]

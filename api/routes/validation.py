@@ -15,6 +15,7 @@ from fastapi import (  # noqa: E402
     HTTPException,
 )
 
+from api import public  # noqa: E402
 from api.state import (  # noqa: E402
     _SID,
     J,
@@ -63,6 +64,8 @@ _JOBS: OrderedDict[str, dict] = OrderedDict()
 
 def start_job(fn) -> dict:
     """Run fn(progress) in a thread; poll GET /api/jobs/{id} for progress."""
+    if public.is_public() and sum(j["state"] == "running" for j in _JOBS.values()) >= public.MAX_QUEUED_JOBS:
+        raise HTTPException(503, public.BUSY)
     jid = uuid.uuid4().hex[:12]
     job = {"id": jid, "state": "running", "progress": 0.0, "message": "starting", "error": None}
     _JOBS[jid] = job
@@ -74,7 +77,12 @@ def start_job(fn) -> dict:
 
     def run() -> None:
         try:
-            fn(progress)
+            if public.is_public():
+                progress(0.0, "waiting for the server")
+                with public.slot:
+                    fn(progress)
+            else:
+                fn(progress)
             job.update(state="done", progress=1.0, message="done")
         except Exception as exc:  # surfaced to the client through the job record
             job.update(state="error", error=str(exc))
@@ -93,6 +101,7 @@ def job_status(jid: str):
 @router.post("/api/walkforward")
 def wf(body: dict):
     p, c = need_data(), apply_cfg(body)
+    public.limit((len(p) - c.walkforward.train_days) // max(1, c.walkforward.test_days), public.MAX_WINDOWS, "windows")
     st, uni, test_start = session_state(_SID.get()), universe(), splits()["test"][0]
 
     def work(progress) -> None:
@@ -126,6 +135,7 @@ def robustness(body: dict):
     sp = splits()
     grid = parameter_grid(c.strategy, body.get("entries", [1.5, 2.0, 2.5]), body.get("exits", [0.0, 0.5]),
                           body.get("lookbacks", [40, 60]))
+    public.limit(len(grid) * len(body.get("costs", [1.0, 2.0])), public.MAX_GRID, "parameter combinations")
     if not grid:
         raise HTTPException(422, "No valid parameter combinations.")
     disc = discovery_for(sp["train"])
