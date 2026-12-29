@@ -53,6 +53,25 @@ today says almost nothing about passing it again.
 So a two-year window finds fast-reverting pairs and misses most slow ones. With five years of data, detection of a
 20-day half-life at the strictest step rises to 90%, but the relationship then has to stay stable for five years.
 
+## Follow-up: a single 80:20 split
+
+**Added after the main results were known**, so it is a robustness check and not part of the pre-registered test.
+Pairs were chosen once on the first 80% of the data (January 2015 to July 2024) and traded on the last 20%
+(July 2024 to December 2026, 603 sessions). Everything else is unchanged.
+
+| | FDR-selected | Raw p < 0.05 |
+|---|---|---|
+| Pairs chosen | 2 (UNP/CNI, NXPI/AMAT) | 10 |
+| Trades | 21 | 116 |
+| Total return, net | -1.2% | -1.0% |
+| Sharpe ratio, net | -0.63 | -0.29 |
+| 95% interval | -1.60 to 0.44 | -1.28 to 0.78 |
+| Sharpe with zero costs | -0.57 | -0.10 |
+| Random pairs that did at least as well | 95% | 97% |
+
+The conclusion does not change. This test period overlaps the last part of the main study's, so the two results
+are not independent evidence. Numbers are in [`split_80_20.json`](split_80_20.json).
+
 ## Deviations and limits
 
 - **Two tickers were dropped.** Yahoo returned no data for AVB and EQR, so REITs had six names instead of eight.
@@ -75,4 +94,5 @@ So a two-year window finds fast-reverting pairs and misses most slow ones. With 
 ```
 python studies/sector_pairs/run.py      # about 1 minute, downloads the data on first use
 python studies/sector_pairs/chart.py
+python studies/sector_pairs/split_80_20.py
 ```
