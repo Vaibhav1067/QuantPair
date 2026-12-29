@@ -1,0 +1,63 @@
+{
+  "sha256": "d5813d4db6b0849d8feb24ba7fef2931a044c94d3672c1a93810677df98312b0",
+  "train": [
+    "2015-01-02",
+    "2024-07-30"
+  ],
+  "test": [
+    "2024-07-31",
+    "2026-12-23"
+  ],
+  "test_sessions": 603,
+  "tests": 127,
+  "raw_05": 16,
+  "fdr_significant": 2,
+  "fdr": {
+    "pairs": [
+      "UNP/CNI",
+      "NXPI/AMAT"
+    ],
+    "sharpe": -0.6315273502782026,
+    "ci95": [
+      -1.5990598739342528,
+      0.43650416980164436
+    ],
+    "total_return": -0.011929174374716855,
+    "ann_return": -0.0049841545241229475,
+    "ann_vol": 0.007892222754766379,
+    "max_drawdown": -0.020081221466093258,
+    "pair_windows": 2,
+    "sector_windows_traded": 2,
+    "trades": 21,
+    "placebo_share_at_least_as_good": 0.947,
+    "sharpe_zero_cost": -0.5724804595385474
+  },
+  "raw": {
+    "pairs": [
+      "UNP/CSX",
+      "UNP/CNI",
+      "CSX/CNI",
+      "CNI/JBHT",
+      "CNI/LSTR",
+      "NXPI/AMAT",
+      "TRV/CB",
+      "TRV/AFL",
+      "CB/AFL",
+      "TRV/PGR"
+    ],
+    "sharpe": -0.29069723350030147,
+    "ci95": [
+      -1.2754876936764292,
+      0.7800139490081671
+    ],
+    "total_return": -0.009564355322024154,
+    "ann_return": -0.00392520588460365,
+    "ann_vol": 0.013502728723421373,
+    "max_drawdown": -0.0219202720626972,
+    "pair_windows": 10,
+    "sector_windows_traded": 3,
+    "trades": 116,
+    "placebo_share_at_least_as_good": 0.971,
+    "sharpe_zero_cost": -0.10000900665321233
+  }
+}
