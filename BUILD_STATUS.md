@@ -24,8 +24,11 @@
 - Offline synthetic demo dataset with known answers (Data -> Load demo data).
 - Playwright browser tests (landing; demo -> discovery -> walk-forward), run in CI.
 - api/server.py split into api/state.py + api/routes/{data,research,validation,reports}.py.
+- Pre-registered sector pairs study (studies/sector_pairs): not supported, net Sharpe -0.23.
+- Fonts bundled in web/app/fonts; Dependabot grouped monthly.
 
 ## Notes
+- The local git login cannot push .github/workflows changes (no `workflow` scope); merge those PRs on GitHub.
 - Windows npm drops Linux-only lockfile entries (@emnapi/*). After changing web deps on Windows,
   regenerate the lock in Linux (Docker node:22-alpine `npm install --package-lock-only`) or CI's npm ci fails.
 
