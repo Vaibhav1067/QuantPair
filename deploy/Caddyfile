@@ -1,0 +1,19 @@
+# One public address: /api goes to the engine, everything else to the website.
+{$SITE_ADDRESS::80} {
+	encode gzip
+	request_body {
+		max_size 100KB
+	}
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

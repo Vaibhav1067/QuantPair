@@ -1,0 +1,30 @@
+# Public deployment. Only Caddy is reachable from outside.
+name: quantpair
+services:
+  api:
+    build: ..
+    restart: unless-stopped
+    environment:
+      QP_PUBLIC: "1"
+      QP_CORS_ORIGINS: ""
+      QP_MAX_SESSIONS: "40"
+    mem_limit: 1200m
+  web:
+    build:
+      context: ../web
+      args:
+        NEXT_PUBLIC_API_URL: ""   # same address as the site
+    restart: unless-stopped
+    mem_limit: 400m
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [api, web]
+volumes:
+  caddy_data:
