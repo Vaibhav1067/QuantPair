@@ -3,16 +3,36 @@ updates:
   - package-ecosystem: npm
     directory: /web
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      web-minor:
+        update-types: [minor, patch]
     ignore:
-      # Next 15 type-checks with TypeScript 5; major bumps need a Next upgrade first.
+      # Major upgrades are done by hand: Next 16 needs eslint-config-next 16 and TypeScript
+      # moves with it, cobe 2 changes the globe API, and @types/node tracks the CI Node version.
       - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: next
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint-config-next
+        update-types: ["version-update:semver-major"]
+      - dependency-name: cobe
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: pip
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    # requirements.txt holds minimum versions; only touch them when a release falls outside the range.
+    versioning-strategy: increase-if-necessary
+    groups:
+      python:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
