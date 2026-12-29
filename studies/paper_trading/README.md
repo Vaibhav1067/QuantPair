@@ -1,5 +1,10 @@
 # Forward paper trading
 
+> **Status: stopped on 2026-12-29, before any forward session was recorded.** The log holds only the starting
+> signals, so there is no forward result. The historical tests in the [sector study](../sector_pairs/REPORT.md)
+> already answer the question. The code works and can be restarted by deleting `periods.json` and `log.csv`
+> and running the script daily.
+
 A public record of the strategy on data that did not exist when the pairs were chosen. No orders are sent and
 no money is involved.
 
