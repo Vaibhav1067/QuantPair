@@ -1,0 +1,155 @@
+[
+  {
+    "fit": [
+      "2024-12-23",
+      "2026-12-28"
+    ],
+    "chosen_at": "2026-12-29T12:34:27+00:00",
+    "pairs": [
+      {
+        "arm": "raw",
+        "sector": "Transport",
+        "y": "ODFL",
+        "x": "LSTR",
+        "p": 0.01557,
+        "half_life": 13.0
+      },
+      {
+        "arm": "raw",
+        "sector": "Transport",
+        "y": "CP",
+        "x": "CNI",
+        "p": 0.01105,
+        "half_life": 12.3
+      },
+      {
+        "arm": "raw",
+        "sector": "Transport",
+        "y": "UNP",
+        "x": "CNI",
+        "p": 0.04027,
+        "half_life": 10.8
+      },
+      {
+        "arm": "fdr",
+        "sector": "Semiconductors",
+        "y": "QCOM",
+        "x": "INTC",
+        "p": 0.00278,
+        "half_life": 14.5
+      },
+      {
+        "arm": "fdr",
+        "sector": "Semiconductors",
+        "y": "QCOM",
+        "x": "AMAT",
+        "p": 0.00164,
+        "half_life": 18.0
+      },
+      {
+        "arm": "raw",
+        "sector": "Semiconductors",
+        "y": "QCOM",
+        "x": "INTC",
+        "p": 0.00278,
+        "half_life": 14.5
+      },
+      {
+        "arm": "raw",
+        "sector": "Semiconductors",
+        "y": "QCOM",
+        "x": "AMAT",
+        "p": 0.00164,
+        "half_life": 18.0
+      },
+      {
+        "arm": "raw",
+        "sector": "Pharma",
+        "y": "PFE",
+        "x": "GILD",
+        "p": 0.02714,
+        "half_life": 14.5
+      },
+      {
+        "arm": "raw",
+        "sector": "Pharma",
+        "y": "PFE",
+        "x": "MRK",
+        "p": 0.02847,
+        "half_life": 13.7
+      },
+      {
+        "arm": "raw",
+        "sector": "Pharma",
+        "y": "PFE",
+        "x": "JNJ",
+        "p": 0.04666,
+        "half_life": 16.4
+      },
+      {
+        "arm": "fdr",
+        "sector": "Insurers",
+        "y": "TRV",
+        "x": "ALL",
+        "p": 0.0095,
+        "half_life": 11.5
+      },
+      {
+        "arm": "fdr",
+        "sector": "Insurers",
+        "y": "AIG",
+        "x": "AFL",
+        "p": 0.00814,
+        "half_life": 11.9
+      },
+      {
+        "arm": "fdr",
+        "sector": "Insurers",
+        "y": "AIG",
+        "x": "MET",
+        "p": 0.00658,
+        "half_life": 11.6
+      },
+      {
+        "arm": "fdr",
+        "sector": "Insurers",
+        "y": "AIG",
+        "x": "PRU",
+        "p": 0.00576,
+        "half_life": 11.5
+      },
+      {
+        "arm": "raw",
+        "sector": "Insurers",
+        "y": "TRV",
+        "x": "ALL",
+        "p": 0.0095,
+        "half_life": 11.5
+      },
+      {
+        "arm": "raw",
+        "sector": "Insurers",
+        "y": "AIG",
+        "x": "AFL",
+        "p": 0.00814,
+        "half_life": 11.9
+      },
+      {
+        "arm": "raw",
+        "sector": "Insurers",
+        "y": "AIG",
+        "x": "MET",
+        "p": 0.00658,
+        "half_life": 11.6
+      },
+      {
+        "arm": "raw",
+        "sector": "Insurers",
+        "y": "AIG",
+        "x": "PRU",
+        "p": 0.00576,
+        "half_life": 11.5
+      }
+    ]
+  }
+]
