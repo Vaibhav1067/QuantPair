@@ -1,0 +1,224 @@
+{
+  "data": {
+    "source": "yfinance",
+    "retrieved_at": "2026-12-29T17:53:03",
+    "failed": [
+      "AVB",
+      "EQR"
+    ],
+    "sha256": "d5813d4db6b0849d8feb24ba7fef2931a044c94d3672c1a93810677df98312b0",
+    "quality_issues": [],
+    "start": "2015-01-02",
+    "end": "2026-12-23",
+    "tickers": {
+      "Transport": [
+        "UNP",
+        "CSX",
+        "NSC",
+        "CP",
+        "CNI",
+        "JBHT",
+        "ODFL",
+        "LSTR"
+      ],
+      "Semiconductors": [
+        "TXN",
+        "ADI",
+        "MCHP",
+        "NXPI",
+        "QCOM",
+        "AVGO",
+        "INTC",
+        "AMAT"
+      ],
+      "Pharma": [
+        "PFE",
+        "MRK",
+        "BMY",
+        "LLY",
+        "JNJ",
+        "ABBV",
+        "AMGN",
+        "GILD"
+      ],
+      "REITs": [
+        "ESS",
+        "UDR",
+        "PSA",
+        "EXR",
+        "O",
+        "NNN"
+      ],
+      "Insurers": [
+        "TRV",
+        "CB",
+        "ALL",
+        "PGR",
+        "AIG",
+        "MET",
+        "PRU",
+        "AFL"
+      ]
+    },
+    "windows": 20
+  },
+  "fdr": {
+    "sharpe": -0.22915753050675033,
+    "ci95": [
+      -0.8238352695213615,
+      0.4872213862353361
+    ],
+    "total_return": -0.019856827778309993,
+    "ann_return": -0.0019779839920969233,
+    "ann_vol": 0.008631546987449569,
+    "max_drawdown": -0.04604305248822571,
+    "pair_windows": 40,
+    "sector_windows_traded": 17,
+    "trades": 88,
+    "placebo": {
+      "median": -0.07265436278466489,
+      "p95": 0.3137892293519338,
+      "share_at_least_as_good": 0.764
+    },
+    "sharpe_by_cost": {
+      "0.0": -0.17289004873948113,
+      "1.0": -0.22915753050675033,
+      "2.0": -0.28549933482974704
+    },
+    "by_sector": {
+      "Transport": {
+        "pair_windows": 13,
+        "return": 0.0036007732541853826
+      },
+      "Semiconductors": {
+        "pair_windows": 7,
+        "return": 0.07030150979623202
+      },
+      "Pharma": {
+        "pair_windows": 10,
+        "return": -0.08605097844663376
+      },
+      "REITs": {
+        "pair_windows": 9,
+        "return": -0.08508670866381979
+      },
+      "Insurers": {
+        "pair_windows": 1,
+        "return": -0.0011928469752631409
+      }
+    }
+  },
+  "raw": {
+    "sharpe": -0.10519763285443189,
+    "ci95": [
+      -0.7313314416363855,
+      0.5757239665244257
+    ],
+    "total_return": -0.02238358566318366,
+    "ann_return": -0.0020792234064205594,
+    "ann_vol": 0.019764925787804585,
+    "max_drawdown": -0.06779690746161915,
+    "pair_windows": 208,
+    "sector_windows_traded": 78,
+    "trades": 542,
+    "placebo": {
+      "median": 0.19970685508679634,
+      "p95": 0.510281024054687,
+      "share_at_least_as_good": 0.942
+    },
+    "sharpe_by_cost": {
+      "0.0": 0.041424069327023354,
+      "1.0": -0.10519763285443189,
+      "2.0": -0.25167686223010205
+    },
+    "by_sector": {
+      "Transport": {
+        "pair_windows": 59,
+        "return": 0.08500121998531882
+      },
+      "Semiconductors": {
+        "pair_windows": 62,
+        "return": -0.053339084362450204
+      },
+      "Pharma": {
+        "pair_windows": 43,
+        "return": -0.0722796574661092
+      },
+      "REITs": {
+        "pair_windows": 20,
+        "return": -0.06470290466296838
+      },
+      "Insurers": {
+        "pair_windows": 24,
+        "return": 0.0018543093771860933
+      }
+    }
+  },
+  "supported": false,
+  "discovery": {
+    "tests": 2540,
+    "raw_05": 230,
+    "fdr": 52
+  },
+  "persistence": {
+    "comparisons": 2032,
+    "significant_now": 182,
+    "still_significant": 19,
+    "repeat_rate": 0.1043956043956044,
+    "base_rate": 0.09202755905511811
+  },
+  "power": [
+    {
+      "half_life": 5,
+      "n": 504,
+      "raw_05": 1.0,
+      "bh_first_step": 0.9866666666666667
+    },
+    {
+      "half_life": 10,
+      "n": 504,
+      "raw_05": 0.95,
+      "bh_first_step": 0.6933333333333334
+    },
+    {
+      "half_life": 20,
+      "n": 504,
+      "raw_05": 0.53,
+      "bh_first_step": 0.11
+    },
+    {
+      "half_life": 40,
+      "n": 504,
+      "raw_05": 0.16,
+      "bh_first_step": 0.023333333333333334
+    },
+    {
+      "half_life": 5,
+      "n": 1260,
+      "raw_05": 1.0,
+      "bh_first_step": 1.0
+    },
+    {
+      "half_life": 10,
+      "n": 1260,
+      "raw_05": 1.0,
+      "bh_first_step": 1.0
+    },
+    {
+      "half_life": 20,
+      "n": 1260,
+      "raw_05": 0.9966666666666667,
+      "bh_first_step": 0.9
+    },
+    {
+      "half_life": 40,
+      "n": 1260,
+      "raw_05": 0.77,
+      "bh_first_step": 0.18666666666666668
+    }
+  ],
+  "engine_check": {
+    "sharpe": -0.2098672682268383,
+    "corr_with_study": 0.990280806415278
+  }
+}
