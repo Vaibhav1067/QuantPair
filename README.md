@@ -145,6 +145,8 @@ The suite contains 67 tests covering data validation, returns, hedge ratios, z-s
 ## Pre-registered study: do sector pairs survive out of sample?
 **No.** On 38 stocks in five sectors the README had not looked at before, FDR-selected pairs returned -2.0% over ten years out of sample (Sharpe -0.23, 95% interval -0.82 to 0.49). 76% of random-pair portfolios did at least as well. The rules and pass criteria were committed before the data was downloaded. See the [report](studies/sector_pairs/REPORT.md) and the [protocol](studies/sector_pairs/PROTOCOL.md).
 
+**Forward test:** the same rules are now being [paper traded](studies/paper_trading/README.md) on data that did not exist when the pairs were chosen.
+
 ## Findings (live data 2015-01-02 → 2026-10-09, default settings, retrieved 2026-10-11)
 Discovery uses the training split (2015–2022) and the backtest uses validation (2022–2024). Walk-forward uses a 2-year train / 6-month test and runs to the present. The ML filter is trained on train and evaluated on validation, using the top-5 pairs by score (exploratory).
 
