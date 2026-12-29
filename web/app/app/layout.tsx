@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { sourceLabel } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { StatusProvider, useStatus } from "@/components/qp/store";
 
@@ -21,6 +22,7 @@ function Masthead() {
   const path = usePathname();
   const { status, online } = useStatus();
   const d = status?.data, sp = status?.splits, disc = status?.discovery;
+  const nav = status?.public ? NAV.filter((n) => n.href !== "/app/live") : NAV; // no live quotes in the public demo
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   const current = NAV.find((n) => (n.href === "/app" ? path === "/app" : path.startsWith(n.href)))?.label ?? "Menu";
@@ -29,7 +31,7 @@ function Masthead() {
       <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-8 px-6">
         <Link href="/" className="serif shrink-0 text-[22px] font-semibold tracking-tight text-white">QuantPair</Link>
         <nav className="hidden min-w-0 flex-1 gap-1 overflow-x-auto md:flex">
-          {NAV.map(({ href, label }) => {
+          {nav.map(({ href, label }) => {
             const active = href === "/app" ? path === "/app" : path.startsWith(href);
             return (
               <Link key={href} href={href}
@@ -47,12 +49,12 @@ function Masthead() {
         </button>
         <span className="hidden shrink-0 items-center gap-2 text-[12.5px] text-[#A9B8CF] md:flex">
           <span className={cn("size-1.5 rounded-full", online ? "bg-[#0F9F75]" : online === false ? "bg-[#DC4545]" : "bg-[#B7791F]")} />
-          {online === false ? "Engine offline" : d ? (d.is_snapshot ? "Snapshot data" : "Live data") : "No data"}
+          {online === false ? "Engine offline" : d ? `${sourceLabel(d)} data` : "No data"}
         </span>
       </div>
       {open && (
         <nav className="border-t border-white/10 bg-[#0B2545] px-6 pb-4 pt-2 md:hidden">
-          {NAV.map(({ href, label }) => {
+          {nav.map(({ href, label }) => {
             const active = href === "/app" ? path === "/app" : path.startsWith(href);
             return (
               <Link key={href} href={href}
@@ -61,7 +63,7 @@ function Masthead() {
               </Link>
             );
           })}
-          <div className="pt-3 text-[12.5px] text-[#A9B8CF]">{online === false ? "Engine offline" : d ? `${d.is_snapshot ? "Snapshot" : "Live"} data · ${d.tickers.length} symbols` : "No data loaded"}</div>
+          <div className="pt-3 text-[12.5px] text-[#A9B8CF]">{online === false ? "Engine offline" : d ? `${sourceLabel(d)} data · ${d.tickers.length} symbols` : "No data loaded"}</div>
         </nav>
       )}
       {(d || online === false) && (

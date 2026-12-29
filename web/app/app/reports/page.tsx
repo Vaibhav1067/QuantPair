@@ -15,7 +15,7 @@ const FILES = [
 
 export default function Reports() {
   const { status, refresh } = useStatus();
-  const exps = useResource<any[]>("/api/experiments");
+  const exps = useResource<any[]>(status?.loaded && !status.public ? "/api/experiments" : null);
   const job = useJob();
   const [md, setMd] = useState<string>("");
   useEffect(() => { if (status?.loaded) api<string>("/api/report.md").then(setMd).catch(() => {}); }, [status?.loaded]);
@@ -47,6 +47,7 @@ export default function Reports() {
           </div>
         </Panel>}>
 
+      {!status.public && (
       <Panel title="Experiment log" sub="config + data range + metrics + package versions"
         right={<RunButton loading={job.loading} onClick={() => job.run(async () => { await api("/api/experiments", {}); await exps.reload(); })}><History className="size-3.5" />Save current experiment</RunButton>}
         bodyClass="p-0">
@@ -61,7 +62,7 @@ export default function Reports() {
               <button className="text-[12px] text-brand hover:underline" onClick={async () => { await api(`/api/experiments/${v}/load`, {}); await refresh(); }}>Load config</button>) },
           ]} />
         ) : <div className="p-5 text-[13px] text-muted-foreground">No saved experiments yet.</div>}
-      </Panel>
+      </Panel>)}
 
       <Panel title="Report preview" sub="generated from the current session">
         {md ? <pre className="num max-h-[560px] overflow-auto whitespace-pre-wrap text-[12px] leading-relaxed text-muted-foreground">{md}</pre>

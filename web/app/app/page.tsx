@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowUpRight, Database, Play } from "lucide-react";
-import { api, fmt, tone } from "@/lib/api";
+import { api, fmt, sourceLabel, tone } from "@/lib/api";
 import { useJob, useStatus } from "@/components/qp/store";
 import { PageSkeleton, Workbench, Callout, ErrorNote, Headline, Kpi, KpiRow, PageHeader, Panel, RunButton, Tag } from "@/components/qp/ui";
 
@@ -20,7 +20,7 @@ export default function Overview() {
   const job = useJob();
   const [preset, setPreset] = useState("Default (ETFs + large caps)");
 
-  const first = (source: "live" | "snapshot") => job.run(async () => {
+  const first = (source: "live" | "snapshot" | "demo") => job.run(async () => {
     const body = source === "live" ? { source, universe: status?.presets?.[preset] } : { source };
     setStatus(await api("/api/data/load", body));
     await api("/api/backtest", { segment: "validation", selection: "fdr" });
@@ -46,17 +46,24 @@ export default function Overview() {
     <>
       <PageHeader eyebrow="Workspace" title="Research overview"
         desc="Data → discovery → signals → backtest → validation. Every number on this page is computed by the engine from the loaded prices."
-        right={d ? <><Tag tone={d.is_snapshot ? "warn" : "pos"}>{d.is_snapshot ? "SNAPSHOT" : "LIVE"} · {d.retrieved_at.slice(0, 16)}</Tag></> : <Tag>NO DATA</Tag>} />
+        right={d ? <><Tag tone={d.is_snapshot ? "warn" : "pos"}>{sourceLabel(d).toUpperCase()} · {d.retrieved_at.slice(0, 16)}</Tag></> : <Tag>NO DATA</Tag>} />
 
       {!d ? (
         <div className="grid gap-12 pt-2 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <div className="smallcaps">Begin a study</div>
-            <h2 className="display mt-3 text-[32px]">Choose a universe and run the pipeline.</h2>
+            <h2 className="display mt-3 text-[32px]">{status.public ? "Run the full pipeline on demo data." : "Choose a universe and run the pipeline."}</h2>
             <p className="mt-4 max-w-lg text-[15.5px] leading-relaxed text-[#334155]">
-              The engine downloads adjusted daily closes, tests every pair on the training split, keeps only those that
+              The engine {status.public ? "loads synthetic prices with known answers" : "downloads adjusted daily closes"}, tests every pair on the training split, keeps only those that
               survive false-discovery control, and backtests them on the validation split.
             </p>
+            {status.public ? (
+              <div className="mt-8 max-w-lg space-y-4">
+                <Callout>This public demo uses synthetic prices, so you can check the engine against pairs that are cointegrated by
+                  construction. Run the project locally to use real market data.</Callout>
+                <RunButton loading={job.loading} onClick={() => first("demo")}><Play className="size-3.5" />Run the demo</RunButton>
+              </div>
+            ) : (<>
             <label className="mt-8 block text-[13px] font-medium text-[#111827]">Universe</label>
             <select value={preset} onChange={(e) => setPreset(e.target.value)}
               className="mt-2 h-11 w-full max-w-md rounded-[3px] border border-[#111827]/25 bg-white px-3 text-[14px] text-[#111827] outline-none focus:border-[#0B2545]">
@@ -71,6 +78,7 @@ export default function Overview() {
                 </RunButton>
               )}
             </div>
+            </>)}
             <div className="mt-4 max-w-lg"><ErrorNote error={job.error} /></div>
           </div>
           <ol className="divide-y divide-[#111827]/10 border-y border-[#111827]/10">

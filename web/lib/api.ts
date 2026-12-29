@@ -33,6 +33,10 @@ export async function api<T = any>(path: string, body?: unknown): Promise<T> {
   return (ct.includes("json") ? r.json() : r.text()) as Promise<T>;
 }
 
+/** Where the loaded prices came from; synthetic demo data must never look like market data. */
+export const sourceLabel = (d: any): string =>
+  String(d?.source).startsWith("demo") ? "Synthetic demo" : d?.is_snapshot ? "Snapshot" : "Live";
+
 const nil = (v: any) => v === null || v === undefined || Number.isNaN(v);
 export const fmt = {
   pct: (v: any, d = 2) => (nil(v) ? "—" : `${(v * 100).toFixed(d)}%`),

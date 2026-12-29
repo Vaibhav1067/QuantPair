@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { CloudDownload, Database, Save } from "lucide-react";
-import { api, fmt } from "@/lib/api";
+import { api, fmt, sourceLabel } from "@/lib/api";
 import { useJob, useResource, useStatus } from "@/components/qp/store";
 import { TimeChart } from "@/components/qp/charts";
 import { ProviderPanel, type Source } from "@/components/qp/provider";
@@ -31,15 +31,24 @@ export default function Data() {
     setMsg(source === "live" ? "Live data loaded and validated. Downstream results were cleared."
       : source === "demo" ? "Synthetic demo data loaded: SYN1/SYN2 and SYN3/SYN4 are cointegrated by construction, SYN5/SYN6 breaks halfway, SYN7/SYN8 are independent." : "Snapshot loaded.");
   });
-  const d = status?.data;
+  const d = status?.data, pub = status?.public;
   return (
     <>
       <PageHeader eyebrow="Output · 07" title="Data & settings"
-        desc="Split- and dividend-adjusted daily closes from Yahoo Finance. Problems are reported, never patched: missing sessions stay missing and are never interpolated."
-        right={d && <Tag tone={d.is_snapshot ? "warn" : "pos"}>{d.is_snapshot ? "SNAPSHOT" : "LIVE"} · {d.retrieved_at.slice(0, 16)}</Tag>} />
+        desc="Daily closes, checked before use. Problems are reported, never patched: missing sessions stay missing and are never interpolated."
+        right={d && <Tag tone={d.is_snapshot ? "warn" : "pos"}>{sourceLabel(d).toUpperCase()} · {d.retrieved_at.slice(0, 16)}</Tag>} />
 
       <Workbench rail={<div className="space-y-8">
-      <ProviderPanel source={src} setSource={setSrc} />
+      {status && !pub && <ProviderPanel source={src} setSource={setSrc} />}
+      {pub ? (
+        <Panel title="Demo data" sub="The public demo uses synthetic prices only">
+          <div className="space-y-3 [&>button]:w-full">
+            <RunButton loading={job.loading} onClick={() => load("demo")}><Database className="size-3.5" />Load demo data (synthetic)</RunButton>
+            <ErrorNote error={job.error} />
+            {msg && !job.error && <Callout tone="pos">{msg}</Callout>}
+          </div>
+        </Panel>
+      ) : (
       <Panel title="Universe & range" sub="Peers cointegrate more often than broad ETFs">
         <div className="flex flex-wrap gap-2">
           {Object.entries(status?.presets ?? {}).map(([k, v]: any) => (
@@ -61,8 +70,8 @@ export default function Data() {
           <ErrorNote error={job.error} />
           {msg && !job.error && <Callout tone="pos">{msg}</Callout>}
         </div>
-      </Panel></div>}>
-      {!d && <Empty title="No data loaded" desc="Choose a preset or edit the tickers, then download adjusted daily closes or load a saved snapshot." />}
+      </Panel>)}</div>}>
+      {!d && <Empty title="No data loaded" desc={pub ? "Load the synthetic demo data to start." : "Choose a preset or edit the tickers, then download adjusted daily closes or load a saved snapshot."} />}
       {d && (
         <>
           <Headline items={[
