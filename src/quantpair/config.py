@@ -49,6 +49,9 @@ class DiscoveryConfig:
 
     def __post_init__(self) -> None:
         self.rank_weights = tuple(float(w) for w in self.rank_weights)  # type: ignore[assignment]
+        # JavaScript sends 1.0 as 1; equal settings must compare and print the same (used as a cache key).
+        for name in ("max_missing_frac", "coint_alpha", "fdr_q", "min_half_life", "max_half_life", "min_break_p"):
+            setattr(self, name, float(getattr(self, name)))
         if not 0 < self.coint_alpha < 1 or not 0 < self.fdr_q < 1:
             raise ValueError("Significance levels must lie in (0, 1).")
         if self.min_obs < 30:
