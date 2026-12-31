@@ -27,6 +27,7 @@
 - Pre-registered sector pairs study (studies/sector_pairs): not supported, net Sharpe -0.23.
 - Fonts bundled in web/app/fonts; Dependabot grouped monthly.
 - Forward paper trading (studies/paper_trading): built, then stopped on 2026-12-29 before any forward session (user decision).
+- Live demo on Vercel since 2026-12-31: https://quantpair-six.vercel.app (projects `quantpair` and `quantpair-api`, free plan, auto-deploy from main; see deploy/README.md).
 
 ## Notes
 - The local git login cannot push .github/workflows changes (no `workflow` scope); merge those PRs on GitHub.
@@ -41,7 +42,7 @@
 
 ## Outstanding / ideas
 - Verify Alpaca/Finnhub with real keys.
-- Launch the AWS server (deploy/README.md); needs the user's AWS account. The Docker files in deploy/ have not been run yet.
+- AWS setup in deploy/ is an unused alternative; its Docker files have never been run.
 
 ## Resume
 ```

@@ -1,4 +1,19 @@
-# Deploying QuantPair on AWS
+# Deploying QuantPair
+
+## Vercel (the live demo)
+https://quantpair-six.vercel.app is two Vercel projects built from this repository. Both redeploy on every push to `main`.
+
+| Project | Root directory | Config |
+|---|---|---|
+| `quantpair-api` | `/` | `vercel.json`: the FastAPI engine in public mode |
+| `quantpair` | `web` | `web/vercel.json`: the Next.js site, forwarding `/api` to the engine |
+
+Serverless machines share no memory, so the browser keeps the short list of steps taken and sends it with each request
+to `POST /api/run`; a machine that has not seen the session replays them first. Discovery results for the demo data
+are stored in `src/quantpair/data/demo_discovery.json.gz`. Rebuild that file if the demo data or the tests change:
+`PYTHONPATH=src python -m quantpair.data.demo_cache`.
+
+# AWS (alternative, not in use)
 
 One small EC2 server runs the engine, the website and an HTTPS proxy. The site runs in **public mode**
 (`QP_PUBLIC=1`): synthetic demo data only, no provider keys, no shared files, and one heavy computation at a time.
