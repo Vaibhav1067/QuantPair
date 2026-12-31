@@ -15,8 +15,8 @@ from fastapi import HTTPException
 
 BLOCKED = ("/api/providers", "/api/live", "/api/data/snapshot", "/api/experiments")
 HEAVY = {"/api/discovery", "/api/signals", "/api/backtest", "/api/splits", "/api/robustness", "/api/ml",
-         "/api/risk/cost-stress"}
-MAX_WAIT_S, MAX_QUEUED_JOBS, MAX_GRID, MAX_WINDOWS = 30.0, 3, 60, 60
+         "/api/walkforward", "/api/risk/cost-stress"}
+MAX_WAIT_S, MAX_GRID, MAX_WINDOWS = 30.0, 60, 60
 BUSY = "The demo server is busy. Please try again in a minute."
 slot = threading.BoundedSemaphore(1)
 

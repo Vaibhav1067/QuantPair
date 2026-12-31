@@ -27,7 +27,7 @@ app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in _ORIGINS if
                    allow_credentials=True)
 
 from api import public  # noqa: E402
-from api.routes import data, reports, research, validation  # noqa: E402
+from api.routes import data, replay, reports, research, validation  # noqa: E402
 from api.state import _SID, _SID_OK, session_state  # noqa: E402,F401  (session_state: used by tests)
 
 
@@ -58,5 +58,5 @@ async def _public_limits(request, call_next):
         public.slot.release()
 
 
-for _r in (data, research, validation, reports):
+for _r in (data, research, validation, reports, replay):
     app.include_router(_r.router)
