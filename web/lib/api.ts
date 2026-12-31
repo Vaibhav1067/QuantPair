@@ -1,4 +1,6 @@
-export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+/** Public serverless demo: the browser carries its own history, see api/routes/replay.py. */
+const STATELESS = process.env.NEXT_PUBLIC_QP_STATELESS === "1";
+export const API = STATELESS ? "" : process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 /** Random per-browser id so each user gets separate research state on the API.
  *  Also stored as a cookie, which download links send automatically. */
@@ -13,7 +15,52 @@ function sessionId(): string {
   return id;
 }
 
+const STEPS = "qp_steps";
+let queue: Promise<unknown> = Promise.resolve(); // one at a time, so every request sees the latest history
+
+async function runStateless<T>(path: string, body?: unknown): Promise<T> {
+  const r = await fetch("/api/run", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Session": sessionId() },
+    body: JSON.stringify({ steps: JSON.parse(localStorage.getItem(STEPS) ?? "[]"), method: body === undefined ? "GET" : "POST", path, body }),
+    cache: "no-store",
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j) {
+    if (r.status === 410 || r.status === 422) localStorage.removeItem(STEPS); // unusable history: start again
+    throw new Error(typeof j?.detail === "string" ? j.detail : `${r.status} ${r.statusText}`);
+  }
+  localStorage.setItem(STEPS, JSON.stringify(j.steps));
+  const data = String(j.type).includes("json") ? JSON.parse(j.text) : j.text;
+  if (j.status >= 400) throw new Error(typeof data?.detail === "string" ? data.detail : `${j.status}`);
+  return data as T;
+}
+
+/** Props for a link that downloads an API file, in either hosting mode. */
+export function download(path: string, name: string) {
+  if (!STATELESS) return { href: API + path, download: name };
+  return {
+    href: "#",
+    onClick: async (e: { preventDefault: () => void }) => {
+      e.preventDefault();
+      try {
+        const data = await api<any>(path);
+        const url = URL.createObjectURL(new Blob([typeof data === "string" ? data : JSON.stringify(data, null, 2)]));
+        Object.assign(document.createElement("a"), { href: url, download: name }).click();
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      } catch (err: any) {
+        alert(err?.message ?? "Download failed.");
+      }
+    },
+  };
+}
+
 export async function api<T = any>(path: string, body?: unknown): Promise<T> {
+  if (STATELESS) {
+    const next = queue.then(() => runStateless<T>(path, body));
+    queue = next.catch(() => {});
+    return next;
+  }
   const sid = sessionId();
   const r = await fetch(API + path, {
     method: body === undefined ? "GET" : "POST",

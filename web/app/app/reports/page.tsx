@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Download, FileJson, FileText, History } from "lucide-react";
-import { API, api, fmt } from "@/lib/api";
+import { api, download, fmt } from "@/lib/api";
 import { useJob, useResource, useStatus } from "@/components/qp/store";
 import { RailGroup, Workbench, Callout, DataTable, Empty, ErrorNote, PageHeader, Panel, RunButton } from "@/components/qp/ui";
 
@@ -30,13 +30,13 @@ export default function Reports() {
         <Panel title="Exports" sub="computed results only">
           <div className="space-y-4">
             <RailGroup title="Documents">
-              <a href={`${API}/api/report.md`} download="quantpair_report.md" className="flex h-9 w-full items-center justify-center gap-2 rounded-[3px] bg-primary text-[13px] font-medium text-primary-foreground hover:brightness-110"><FileText className="size-3.5" />Research report (.md)</a>
-              <a href={`${API}/api/export/summary.json`} download="quantpair_summary.json" className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-line bg-surface-2 text-[13px] hover:bg-accent"><FileJson className="size-3.5" />Config + summary (.json)</a>
+              <a {...download("/api/report.md", "quantpair_report.md")} className="flex h-9 w-full items-center justify-center gap-2 rounded-[3px] bg-primary text-[13px] font-medium text-primary-foreground hover:brightness-110"><FileText className="size-3.5" />Research report (.md)</a>
+              <a {...download("/api/export/summary.json", "quantpair_summary.json")} className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-line bg-surface-2 text-[13px] hover:bg-accent"><FileJson className="size-3.5" />Config + summary (.json)</a>
             </RailGroup>
             <RailGroup title="Tables (.csv)">
               <div className="space-y-1">
                 {FILES.map((x) => (
-                  <a key={x.f} href={`${API}/api/export/${x.f}.csv`} className="group flex items-center justify-between rounded-md px-2 py-2 transition hover:bg-accent">
+                  <a key={x.f} {...download(`/api/export/${x.f}.csv`, `${x.f}.csv`)} className="group flex items-center justify-between rounded-md px-2 py-2 transition hover:bg-accent">
                     <span><span className="block text-[13px] text-foreground">{x.t}</span><span className="block text-[11.5px] text-muted-foreground">{x.d}</span></span>
                     <Download className="size-3.5 shrink-0 text-muted-foreground group-hover:text-brand" />
                   </a>

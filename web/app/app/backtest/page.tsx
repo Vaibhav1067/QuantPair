@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Download } from "lucide-react";
-import { API, api, fmt, tone } from "@/lib/api";
+import { api, download, fmt, tone } from "@/lib/api";
 import { useJob, useResource, useStatus } from "@/components/qp/store";
 import { Bars, PALETTE, TimeChart } from "@/components/qp/charts";
 import { BacktestFields, SegmentPicker, StrategyFields, type BT, type Strat } from "@/components/qp/forms";
@@ -118,7 +118,7 @@ export default function Backtest() {
             </Panel>
           )}
           <Panel title="Trade ledger" sub={`${r.trades.length} trades`} bodyClass="p-0"
-            right={<a href={`${API}/api/export/trades.csv`} className="inline-flex items-center gap-1.5 text-[12px] text-brand hover:underline"><Download className="size-3.5" />CSV</a>}>
+            right={<a {...download("/api/export/trades.csv", "trades.csv")} className="inline-flex items-center gap-1.5 text-[12px] text-brand hover:underline"><Download className="size-3.5" />CSV</a>}>
             <DataTable rows={r.trades} rowKey="entry_date" maxH={380} dense cols={[
               { key: "pair", label: "Pair", className: "num text-foreground" },
               { key: "direction", label: "Side", fmt: (v) => <span className={v === "long_spread" ? "text-pos" : "text-neg"}>{v === "long_spread" ? "Long" : "Short"}</span> },
