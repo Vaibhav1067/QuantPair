@@ -19,7 +19,7 @@ from quantpair.config import (  # noqa: E402
     BENCHMARK,
     ExperimentConfig,
 )
-from quantpair.data import providers  # noqa: E402
+from quantpair.data import demo_cache, providers  # noqa: E402
 from quantpair.data.demo import DEMO_TICKERS, demo_price_data  # noqa: E402
 from quantpair.data.market_data import DataFetchError, fetch_prices, load_snapshot, save_snapshot  # noqa: E402
 from quantpair.data.validation import clean_prices  # noqa: E402
@@ -64,6 +64,8 @@ def load(body: dict):
     try:
         if body.get("source") == "demo":
             data = demo_price_data()
+            if is_public():
+                demo_cache.warm(data.prices)
             c.universe = list(DEMO_TICKERS)
         elif body.get("source") == "snapshot":
             data = load_snapshot()
